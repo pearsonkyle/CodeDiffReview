@@ -8,7 +8,7 @@ from codegraphcontext.diff.explain import DiffExplainer
 from codegraphcontext.diff.impact import CallerRef
 from codegraphcontext.diff.render import render_markdown, render_text
 
-BASE = '''\
+BASE = """\
 def total(items, tax):
     return sum(items) * tax
 
@@ -19,9 +19,9 @@ def report(items):
 
 def legacy():
     return "old"
-'''
+"""
 
-HEAD = '''\
+HEAD = """\
 def total(items):
     subtotal = sum(items)
     return subtotal
@@ -33,7 +33,7 @@ def report(items):
 
 def fresh():
     return "new"
-'''
+"""
 
 
 class Reader:
@@ -118,3 +118,19 @@ def test_markup_files_are_listed_but_not_parsed(git_repo, source_parser):
     assert result.symbols == []
     assert [f.path for f in result.files] == ["site/index.html"]
     assert result.lanes["symbols"].status == "available"
+
+
+def test_counts_read_as_english():
+    from codegraphcontext.diff.explain import plural
+
+    assert plural(1, "file") == "1 file"
+    assert plural(0, "file") == "0 files"
+    assert plural(3, "symbol") == "3 symbols"
+
+
+def test_headline_uses_singular_for_one(git_repo, source_parser):
+    git_repo.write("solo.py", "def a(x):\n    return x\n")
+    git_repo.commit("one")
+    git_repo.write("solo.py", "def a(x, y):\n    return x + y\n")
+    result = DiffExplainer(git_repo.root, source_parser, None).explain(None)
+    assert result.headline().startswith("1 file and 1 symbol changed")

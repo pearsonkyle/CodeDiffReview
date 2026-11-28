@@ -186,7 +186,7 @@ def churn_relative_to(root: Path, commits: int = 300) -> Counter:
     out: Counter = Counter()
     for path, count in raw.items():
         if path.startswith(prefix + "/"):
-            out[path[len(prefix) + 1:]] = count
+            out[path[len(prefix) + 1 :]] = count
     return out
 
 

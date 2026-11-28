@@ -62,7 +62,11 @@ def test_is_test_path():
 def test_callers_split_inside_outside_and_tests():
     reader = FakeReader(
         edges={
-            ("svc.py", "total"): [ref("api.py", "handler"), ref("tests/test_svc.py", "test_total"), ref("util.py", "helper")],
+            ("svc.py", "total"): [
+                ref("api.py", "handler"),
+                ref("tests/test_svc.py", "test_total"),
+                ref("util.py", "helper"),
+            ],
             ("api.py", "handler"): [ref("main.py", "run")],
         }
     )

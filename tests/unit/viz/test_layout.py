@@ -92,7 +92,7 @@ def test_spread_clusters_is_deterministic_and_inside_bounds():
         assert r <= x <= 800 - r + 1e-6 and r <= y <= 600 - r + 1e-6
     names = list(first)
     for i, a in enumerate(names):
-        for b in names[i + 1:]:
+        for b in names[i + 1 :]:
             (xa, ya, ra), (xb, yb, rb) = first[a], first[b]
             assert math.hypot(xa - xb, ya - yb) >= ra + rb - 1e-3
 

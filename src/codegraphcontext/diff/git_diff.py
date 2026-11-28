@@ -212,13 +212,13 @@ def parse_unified_diff(text: str) -> list[FileChange]:
         elif line.startswith("deleted file mode"):
             current.status, current.path = "deleted", None
         elif line.startswith("rename from "):
-            current.status, current.old_path = "renamed", line[len("rename from "):]
+            current.status, current.old_path = "renamed", line[len("rename from ") :]
         elif line.startswith("rename to "):
-            current.path = line[len("rename to "):]
+            current.path = line[len("rename to ") :]
         elif line.startswith("copy from "):
-            current.status, current.old_path = "copied", line[len("copy from "):]
+            current.status, current.old_path = "copied", line[len("copy from ") :]
         elif line.startswith("copy to "):
-            current.path = line[len("copy to "):]
+            current.path = line[len("copy to ") :]
         elif line.startswith("Binary files ") or line.startswith("GIT binary patch"):
             current.binary = True
         elif line.startswith("--- ") and not current.hunks:

@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import dataclass
 from html import escape
 from pathlib import PurePosixPath
 from statistics import median
 from typing import Any, Optional
 
 from ..diff.explain import DiffExplanation
-from .layout import build_tree, pack_circles, pack_tree, spread_clusters, treemap
+from .layout import TreeNode, build_tree, pack_circles, pack_tree, spread_clusters, treemap
 from .report_assets import PAGE_TEMPLATE
 from .repo_data import RepoSnapshot
 
@@ -31,12 +32,26 @@ _BANDS = [
 ]
 _NO_FUNCTIONS = {"label": "No functions", "color": "#3a3f47", "max": 0}
 _CLUSTER_COLORS = [
-    "#f4a582", "#92c5de", "#b8e186", "#fdb863", "#c2a5cf", "#80cdc1", "#f1b6da",
-    "#d9ef8b", "#a6dba0", "#fddbc7", "#9ecae1", "#fdd0a2", "#bcbddc", "#c7e9c0",
+    "#f4a582",
+    "#92c5de",
+    "#b8e186",
+    "#fdb863",
+    "#c2a5cf",
+    "#80cdc1",
+    "#f1b6da",
+    "#d9ef8b",
+    "#a6dba0",
+    "#fddbc7",
+    "#9ecae1",
+    "#fdd0a2",
+    "#bcbddc",
+    "#c7e9c0",
 ]
 _ARCH_W, _ARCH_H = 1200, 760
 _PACK_SIZE = 760
 _TREE_W, _TREE_H = 1160, 560
+# Portrait layout for phones, so cells stay tall enough to see and tap.
+_NARROW_W, _NARROW_H = 420, 640
 
 
 def complexity_band(max_complexity: int) -> dict:
@@ -52,17 +67,17 @@ def _json_for_script(data: Any) -> str:
     """JSON that cannot end its ``<script>`` element or open a comment."""
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     return (
-        text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-        .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+        text.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
     )
 
 
 def _page(kind: str, title: str, payload: dict) -> str:
     payload = {**payload, "kind": kind, "title": title}
-    return (
-        PAGE_TEMPLATE.replace("{{TITLE}}", escape(title))
-        .replace("{{DATA}}", _json_for_script(payload))
-    )
+    return PAGE_TEMPLATE.replace("{{TITLE}}", escape(title)).replace("{{DATA}}", _json_for_script(payload))
 
 
 def _common_prefix(paths: list[str]) -> str:
@@ -78,7 +93,7 @@ def _common_prefix(paths: list[str]) -> str:
 
 
 def _cluster_of(path: str, prefix: str, depth: int) -> str:
-    rel = path[len(prefix) + 1:] if prefix and path.startswith(prefix + "/") else path
+    rel = path[len(prefix) + 1 :] if prefix and path.startswith(prefix + "/") else path
     dirs = PurePosixPath(rel).parts[:-1]
     return "/".join(dirs[:depth]) if dirs else "(root)"
 
@@ -94,7 +109,7 @@ def _choose_clusters(paths: list[str]) -> tuple[str, dict[str, str]]:
 
 
 def _display(path: str, prefix: str) -> str:
-    return path[len(prefix) + 1:] if prefix and path.startswith(prefix + "/") else path
+    return path[len(prefix) + 1 :] if prefix and path.startswith(prefix + "/") else path
 
 
 def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
@@ -134,18 +149,20 @@ def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
         for p, dx, dy in blobs[name]:
             info = snapshot.files[p]
             index_of[p] = len(files_out)
-            files_out.append({
-                "p": p,
-                "c": names.index(name),
-                "x": round(cx + dx * scale, 2),
-                "y": round(cy + dy * scale, 2),
-                "s": round(dot_r[p] * scale, 2),
-                "cx": info.max_complexity,
-                "fn": info.functions,
-                "loc": info.loc,
-            })
+            files_out.append(
+                {
+                    "p": p,
+                    "c": names.index(name),
+                    "x": round(cx + dx * scale, 2),
+                    "y": round(cy + dy * scale, 2),
+                    "s": round(dot_r[p] * scale, 2),
+                    "cx": info.max_complexity,
+                    "fn": info.functions,
+                    "loc": info.loc,
+                }
+            )
     callers: dict[str, list[int]] = {}
-    for (src, dst) in snapshot.links:
+    for src, dst in snapshot.links:
         callers.setdefault(str(index_of[dst]), []).append(index_of[src])
     for key in callers:
         callers[key] = sorted(set(callers[key]))
@@ -167,8 +184,15 @@ def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
     for node in packed:
         if not node.path:
             continue
-        entry = {"p": node.path, "n": node.name, "x": round(node.x, 2), "y": round(node.y, 2),
-                 "r": round(node.r, 2), "d": node.depth, "leaf": node.is_leaf}
+        entry = {
+            "p": node.path,
+            "n": node.name,
+            "x": round(node.x, 2),
+            "y": round(node.y, 2),
+            "r": round(node.r, 2),
+            "d": node.depth,
+            "leaf": node.is_leaf,
+        }
         if node.is_leaf:
             info = snapshot.files.get(node.path)
             entry["cx"] = info.max_complexity if info else 0
@@ -183,8 +207,13 @@ def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
     for directory, scores in dir_stats.items():
         scored = [s for s in scores if s]
         if len(scored) >= 3:
-            dir_rank.append({"path": _display(directory, prefix) or directory, "files": len(scores),
-                             "mean": round(sum(scored) / len(scored), 1)})
+            dir_rank.append(
+                {
+                    "path": _display(directory, prefix) or directory,
+                    "files": len(scores),
+                    "mean": round(sum(scored) / len(scored), 1),
+                }
+            )
     dir_rank.sort(key=lambda d: (-d["mean"], d["path"]))
     return {
         "subtitle": f"{len(paths)} files · {len(snapshot.functions)} functions · {len(snapshot.links)} file-to-file call links",
@@ -194,7 +223,9 @@ def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
             "functions": len(snapshot.functions),
             "median_max": median([f.max_complexity for f in with_functions]) if with_functions else 0,
         },
-        "bands": [{"label": label, "color": c, "max": None if upper == math.inf else upper} for upper, label, c in _BANDS]
+        "bands": [
+            {"label": label, "color": c, "max": None if upper == math.inf else upper} for upper, label, c in _BANDS
+        ]
         + [_NO_FUNCTIONS],
         "architecture": {
             "width": _ARCH_W,
@@ -215,7 +246,8 @@ def repo_map_payload(snapshot: RepoSnapshot, title: str) -> dict:
                 for f in snapshot.top_functions(8)
             ],
             "hotspots": [
-                {"path": _display(f.path, prefix), "churn": f.churn, "cx": f.max_complexity} for f in snapshot.hotspots(6)
+                {"path": _display(f.path, prefix), "churn": f.churn, "cx": f.max_complexity}
+                for f in snapshot.hotspots(6)
             ],
         },
     }
@@ -227,6 +259,57 @@ def render_repo_map(snapshot: RepoSnapshot, title: str) -> str:
 
 def _short(sha: Optional[str]) -> str:
     return sha[:8] if sha else "working tree"
+
+
+@dataclass(frozen=True)
+class _LeafRoles:
+    """Which files a diff changes, and which call into the change."""
+
+    changed: set[str]
+    callers: set[str]
+    transitive: set[str]
+
+    @property
+    def hot_dirs(self) -> set[str]:
+        return {str(PurePosixPath(p).parent) for p in self.changed}
+
+    def leaf(self, path: str) -> str:
+        if path in self.changed:
+            return "changed"
+        if path in self.callers:
+            return "caller"
+        if path in self.transitive:
+            return "transitive"
+        return "none"
+
+    def directory(self, path: str, hot_dirs: set[str]) -> str:
+        if path in hot_dirs:
+            return "hotdir"
+        if any(d.startswith(path + "/") for d in hot_dirs):
+            return "hot"
+        return "dir"
+
+
+def _treemap_cells(tree: TreeNode, width: float, height: float, roles: _LeafRoles) -> list[dict]:
+    """Lay the file tree out in a ``width`` x ``height`` box and tag each cell."""
+    hot_dirs = roles.hot_dirs
+    cells = []
+    for cell in treemap(tree, 0, 0, width, height, pad=2, header=15):
+        role = roles.leaf(cell.path) if cell.is_leaf else roles.directory(cell.path, hot_dirs)
+        cells.append(
+            {
+                "p": cell.path,
+                "n": cell.name,
+                "x": round(cell.x, 2),
+                "y": round(cell.y, 2),
+                "w": round(cell.w, 2),
+                "h": round(cell.h, 2),
+                "leaf": cell.is_leaf,
+                "d": cell.depth,
+                "role": role,
+            }
+        )
+    return cells
 
 
 def diff_report_payload(result: DiffExplanation, snapshot: RepoSnapshot) -> dict:
@@ -243,25 +326,9 @@ def diff_report_payload(result: DiffExplanation, snapshot: RepoSnapshot) -> dict
         if f.path not in weights and f.status != "deleted":
             weights[f.path] = max(f.added, 1)
     tree = build_tree(weights)
-    cells = []
-    hot_dirs = {str(PurePosixPath(p).parent) for p in changed}
-    for cell in treemap(tree, 0, 0, _TREE_W, _TREE_H, pad=2, header=15):
-        if cell.is_leaf:
-            role = (
-                "changed" if cell.path in changed
-                else "caller" if cell.path in caller_files
-                else "transitive" if cell.path in transitive_files
-                else "none"
-            )
-        else:
-            role = (
-                "hotdir" if cell.path in hot_dirs
-                else "hot" if any(d.startswith(cell.path + "/") for d in hot_dirs)
-                else "dir"
-            )
-        cells.append({"p": cell.path, "n": cell.name, "x": round(cell.x, 2), "y": round(cell.y, 2),
-                      "w": round(cell.w, 2), "h": round(cell.h, 2), "leaf": cell.is_leaf, "d": cell.depth,
-                      "role": role})
+    roles = _LeafRoles(changed, caller_files, transitive_files)
+    wide = _treemap_cells(tree, _TREE_W, _TREE_H, roles)
+    narrow = _treemap_cells(tree, _NARROW_W, _NARROW_H, roles)
 
     ranked = sorted(
         (i for i in result.impacts.values() if i.symbol.change != "added"),
@@ -272,44 +339,71 @@ def diff_report_payload(result: DiffExplanation, snapshot: RepoSnapshot) -> dict
         refs = impact.outside_production + impact.outside_tests
         if not refs:
             continue
-        impact_rows.append({
-            "symbol": impact.symbol.qualname,
-            "path": impact.symbol.path,
-            "change": impact.symbol.change,
-            "effect": impact.symbol.signature_effect,
-            "breaking": impact.breaking,
-            "callers": [
-                {"name": c.qualname, "path": c.path, "line": c.line, "test": c in impact.outside_tests}
-                for c in refs[:5]
-            ],
-            "more": max(len(refs) - 5, 0),
-        })
+        impact_rows.append(
+            {
+                "symbol": impact.symbol.qualname,
+                "path": impact.symbol.path,
+                "change": impact.symbol.change,
+                "effect": impact.symbol.signature_effect,
+                "breaking": impact.breaking,
+                "callers": [
+                    {"name": c.qualname, "path": c.path, "line": c.line, "test": c in impact.outside_tests}
+                    for c in refs[:5]
+                ],
+                "more": max(len(refs) - 5, 0),
+            }
+        )
 
     s = result.stats
     return {
         "headline": result.headline(),
         "range": f"{_short(result.base_sha)} → {_short(result.head_sha)}",
         "tiles": [
-            {"label": "Files changed", "value": s.get("files_changed", 0),
-             "note": f"+{s.get('lines_added', 0)} / -{s.get('lines_deleted', 0)} lines"},
+            {
+                "label": "Files changed",
+                "value": s.get("files_changed", 0),
+                "note": f"+{s.get('lines_added', 0)} / -{s.get('lines_deleted', 0)} lines",
+            },
             {"label": "Symbols changed", "value": s.get("symbols_changed", 0), "note": "functions and classes"},
-            {"label": "Contracts changed", "value": s.get("contracts_changed", 0), "note": "removed, renamed or signature"},
-            {"label": "Outside callers", "value": s.get("outside_callers", 0), "note": "production code not in this diff"},
-            {"label": "Independent changes", "value": s.get("independent_groups", 0), "note": "groups the graph does not link"},
+            {
+                "label": "Contracts changed",
+                "value": s.get("contracts_changed", 0),
+                "note": "removed, renamed or signature",
+            },
+            {
+                "label": "Outside callers",
+                "value": s.get("outside_callers", 0),
+                "note": "production code not in this diff",
+            },
+            {
+                "label": "Independent changes",
+                "value": s.get("independent_groups", 0),
+                "note": "groups the graph does not link",
+            },
         ],
-        "treemap": {"width": _TREE_W, "height": _TREE_H, "cells": cells},
+        "treemap": {"width": _TREE_W, "height": _TREE_H, "cells": wide},
+        "treemap_narrow": {"width": _NARROW_W, "height": _NARROW_H, "cells": narrow},
         "impact": impact_rows,
         "breaking": [
-            {"symbol": sym.qualname, "path": sym.path, "reason": sym.signature_reason or sym.change,
-             "callers": len(result.impacts[sym.key].outside_production)}
+            {
+                "symbol": sym.qualname,
+                "path": sym.path,
+                "reason": sym.signature_reason or sym.change,
+                "callers": len(result.impacts[sym.key].outside_production),
+            }
             for sym in result.breaking_symbols
         ],
         "groups": result.groups.groups,
         "ungrouped": result.groups.ungrouped,
         "tests": result.groups.tests,
         "order": [
-            {"symbol": sym.qualname, "path": sym.path, "line": sym.start, "change": sym.change,
-             "outside": len(result.impacts[sym.key].outside_production) if sym.key in result.impacts else 0}
+            {
+                "symbol": sym.qualname,
+                "path": sym.path,
+                "line": sym.start,
+                "change": sym.change,
+                "outside": len(result.impacts[sym.key].outside_production) if sym.key in result.impacts else 0,
+            }
             for sym in result.reading_order[:40]
         ],
         "order_total": len(result.reading_order),

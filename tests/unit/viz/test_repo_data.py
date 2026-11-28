@@ -15,7 +15,14 @@ def test_snapshot_aggregates_functions_links_and_sizes(tmp_path):
         {"path": str(root / "pkg/a.py"), "name": "g", "class_name": "A", "line": 21, "end_line": 40, "complexity": 3},
         {"path": str(root / "pkg/b.py"), "name": "h", "class_name": None, "line": 1, "end_line": 10, "complexity": 1},
         {"path": "/elsewhere/x.py", "name": "z", "class_name": None, "line": 1, "end_line": 2, "complexity": 99},
-        {"path": str(root / "pkg/b.py"), "name": "<module>", "class_name": None, "line": 1, "end_line": 10, "complexity": 1},
+        {
+            "path": str(root / "pkg/b.py"),
+            "name": "<module>",
+            "class_name": None,
+            "line": 1,
+            "end_line": 10,
+            "complexity": 1,
+        },
     ]
     links = [
         {"src": str(root / "pkg/b.py"), "dst": str(root / "pkg/a.py"), "n": 3},

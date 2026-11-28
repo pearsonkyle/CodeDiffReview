@@ -22,8 +22,12 @@ def snapshot(tmp_path):
     files = {
         "core/db.py": FileInfo("core/db.py", loc=400, functions=10, max_complexity=25, total_complexity=60, churn=9),
         "core/jobs.py": FileInfo("core/jobs.py", loc=200, functions=6, max_complexity=4, total_complexity=12, churn=2),
-        "cli/main.py": FileInfo("cli/main.py", loc=900, functions=30, max_complexity=48, total_complexity=200, churn=20),
-        "cli/</script><b>x.py": FileInfo("cli/</script><b>x.py", loc=30, functions=1, max_complexity=1, total_complexity=1),
+        "cli/main.py": FileInfo(
+            "cli/main.py", loc=900, functions=30, max_complexity=48, total_complexity=200, churn=20
+        ),
+        "cli/</script><b>x.py": FileInfo(
+            "cli/</script><b>x.py", loc=30, functions=1, max_complexity=1, total_complexity=1
+        ),
         "README.md": FileInfo("README.md", loc=50),
     }
     functions = [FunctionInfo("cli/main.py", "index", None, 10, 48), FunctionInfo("core/db.py", "connect", "DB", 5, 25)]
@@ -76,9 +80,18 @@ def test_repo_map_html_is_self_contained_and_escaped(tmp_path):
 
 def explanation():
     sym = ChangedSymbol(
-        path="core/db.py", old_path="core/db.py", kind="function", name="connect", class_name="DB",
-        change="signature", start=5, end=20, signature_effect="breaking",
-        signature_reason="parameter 'timeout' removed", old_qualname=None, complexity=25,
+        path="core/db.py",
+        old_path="core/db.py",
+        kind="function",
+        name="connect",
+        class_name="DB",
+        change="signature",
+        start=5,
+        end=20,
+        signature_effect="breaking",
+        signature_reason="parameter 'timeout' removed",
+        old_qualname=None,
+        complexity=25,
     )
     impact = SymbolImpact(
         symbol=sym,
@@ -87,12 +100,28 @@ def explanation():
         transitive=[CallerRef("cli/main.py", "index", None, 12), CallerRef("core/jobs.py", "run", None, 4)],
     )
     return DiffExplanation(
-        revspec="main..feature", base_sha="a" * 40, head_sha="b" * 40,
-        files=[FileSummary("core/db.py", None, "modified", 10, 4, False, True), FileSummary("docs/new.md", None, "added", 3, 0, False, False)],
-        symbols=[sym], impacts={sym.key: impact}, groups=ChangeGroups([["core/db.py"]], ["docs/new.md"]),
-        reading_order=[sym], lanes={"symbols": Lane("available"), "impact": Lane("available")},
-        stats={"files_changed": 2, "symbols_changed": 1, "contracts_changed": 1, "outside_callers": 1, "independent_groups": 1,
-               "lines_added": 13, "lines_deleted": 4, "breaking": 1},
+        revspec="main..feature",
+        base_sha="a" * 40,
+        head_sha="b" * 40,
+        files=[
+            FileSummary("core/db.py", None, "modified", 10, 4, False, True),
+            FileSummary("docs/new.md", None, "added", 3, 0, False, False),
+        ],
+        symbols=[sym],
+        impacts={sym.key: impact},
+        groups=ChangeGroups([["core/db.py"]], ["docs/new.md"]),
+        reading_order=[sym],
+        lanes={"symbols": Lane("available"), "impact": Lane("available")},
+        stats={
+            "files_changed": 2,
+            "symbols_changed": 1,
+            "contracts_changed": 1,
+            "outside_callers": 1,
+            "independent_groups": 1,
+            "lines_added": 13,
+            "lines_deleted": 4,
+            "breaking": 1,
+        },
     )
 
 
@@ -113,3 +142,30 @@ def test_diff_report_html(tmp_path):
     payload = extract_payload(html)
     assert payload["kind"] == "diff"
     assert "Blast radius" in html
+
+
+def test_diff_payload_has_a_portrait_treemap_for_narrow_screens(tmp_path):
+    payload = diff_report_payload(explanation(), snapshot(tmp_path))
+    wide, narrow = payload["treemap"], payload["treemap_narrow"]
+    assert wide["width"] > wide["height"]
+    assert narrow["width"] < narrow["height"]
+    roles = {c["p"]: c["role"] for c in narrow["cells"] if c["leaf"]}
+    assert roles == {c["p"]: c["role"] for c in wide["cells"] if c["leaf"]}
+    for cell in narrow["cells"]:
+        assert 0 <= cell["x"] and cell["x"] + cell["w"] <= narrow["width"] + 0.01
+        assert 0 <= cell["y"] and cell["y"] + cell["h"] <= narrow["height"] + 0.01
+
+
+def test_pages_ship_touch_friendly_controls(tmp_path):
+    for html in (render_repo_map(snapshot(tmp_path), "m"), render_diff_report(explanation(), snapshot(tmp_path), "d")):
+        assert 'class="zoombar"' in html or "zoombar" in html  # +/-/reset buttons over every map
+        assert "touch-action" in html  # pinch and drag are handled, page scroll still works
+        assert "@media (max-width: 720px)" in html  # phone layout rules
+        assert "readout" in html  # tapping a shape names it, since tooltips need a mouse
+
+
+def test_plural_labels():
+    from codegraphcontext.viz.report_assets import PAGE_TEMPLATE
+
+    assert '" files"' not in PAGE_TEMPLATE  # counts go through plural(), so "1 file" not "1 files"
+    assert "function plural(" in PAGE_TEMPLATE

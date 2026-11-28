@@ -63,7 +63,9 @@ def build_tree(weights: dict[str, float]) -> TreeNode:
         for i, child in enumerate(node.children):
             while len(child.children) == 1 and not child.children[0].is_leaf:
                 only = child.children[0]
-                child = TreeNode(name=f"{child.name}/{only.name}", path=only.path, weight=only.weight, children=only.children)
+                child = TreeNode(
+                    name=f"{child.name}/{only.name}", path=only.path, weight=only.weight, children=only.children
+                )
             node.children[i] = child
             collapse(child)
 
@@ -151,7 +153,9 @@ def treemap(root: TreeNode, x: float, y: float, w: float, h: float, pad: float =
     return cells
 
 
-def _tangent_points(a: tuple[float, float, float], b: tuple[float, float, float], r: float) -> list[tuple[float, float]]:
+def _tangent_points(
+    a: tuple[float, float, float], b: tuple[float, float, float], r: float
+) -> list[tuple[float, float]]:
     """Centres of a circle of radius ``r`` touching circles ``a`` and ``b``."""
     ax, ay, ar = a
     bx, by, br = b
@@ -277,8 +281,10 @@ def pack_tree(root: TreeNode, size: float, padding: float = 2) -> list[PackedNod
 def sunflower(n: int, spacing: float) -> list[tuple[float, float]]:
     """``n`` evenly spread points in a disc (Vogel's model)."""
     return [
-        (round(spacing * math.sqrt(i + 0.5) * math.cos(i * _GOLDEN_ANGLE), 4),
-         round(spacing * math.sqrt(i + 0.5) * math.sin(i * _GOLDEN_ANGLE), 4))
+        (
+            round(spacing * math.sqrt(i + 0.5) * math.cos(i * _GOLDEN_ANGLE), 4),
+            round(spacing * math.sqrt(i + 0.5) * math.sin(i * _GOLDEN_ANGLE), 4),
+        )
         for i in range(n)
     ]
 
@@ -317,7 +323,7 @@ def spread_clusters(
         cool = 1 - step / 300
         force = {n: [0.0, 0.0] for n in names}
         for i, a in enumerate(names):
-            for b in names[i + 1:]:
+            for b in names[i + 1 :]:
                 dx, dy = pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]
                 d = max(math.hypot(dx, dy), 1e-3)
                 push = 9000.0 * (radius[a] + radius[b]) / 60.0 / (d * d)
@@ -345,7 +351,7 @@ def spread_clusters(
     for _ in range(2000):
         moved = False
         for i, a in enumerate(names):
-            for b in names[i + 1:]:
+            for b in names[i + 1 :]:
                 dx, dy = pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]
                 d = math.hypot(dx, dy)
                 need = radius[a] + radius[b] + gap

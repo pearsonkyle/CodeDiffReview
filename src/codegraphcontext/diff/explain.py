@@ -22,6 +22,11 @@ _CHURN_COMMITS = 300
 COMPLEXITY_FLAG = 10
 
 
+def plural(count: int, word: str) -> str:
+    """``1 file``, ``2 files``: a count with its noun in the right number."""
+    return f"{count} {word}{'' if count == 1 else 's'}"
+
+
 @dataclass(frozen=True)
 class Lane:
     """Whether one part of the explanation was computed, and why not.
@@ -93,11 +98,12 @@ class DiffExplanation:
 
     def headline(self) -> str:
         """One plain sentence a reviewer can act on."""
-        parts = [f"{self.stats.get('files_changed', 0)} files and {self.stats.get('symbols_changed', 0)} symbols changed"]
+        files = plural(self.stats.get("files_changed", 0), "file")
+        parts = [f"{files} and {plural(self.stats.get('symbols_changed', 0), 'symbol')} changed"]
         breaking = len(self.breaking_symbols)
         if breaking:
             callers = sum(len(self.impacts[s.key].outside_production) for s in self.breaking_symbols)
-            parts.append(f"{breaking} may break {callers} callers outside this diff")
+            parts.append(f"{breaking} may break {plural(callers, 'caller')} outside this diff")
         groups = len(self.groups.groups)
         if groups > 1:
             parts.append(f"the code splits into {groups} independent changes")
@@ -218,14 +224,10 @@ class DiffExplainer:
             except Exception as exc:  # a graph failure degrades one lane, not the review
                 lanes["impact"] = Lane("unavailable", f"graph query failed: {exc}")
 
-        groups = group_changed_files(
-            [f.path for f in files], symbols, impacts, self.reader if impacts else None
-        )
+        groups = group_changed_files([f.path for f in files], symbols, impacts, self.reader if impacts else None)
         order = reading_order(symbols, impacts, groups)
 
-        outside = {
-            (c.path, c.qualname) for i in impacts.values() for c in i.outside_production
-        }
+        outside = {(c.path, c.qualname) for i in impacts.values() for c in i.outside_production}
         stats = {
             "files_changed": len(files),
             "lines_added": sum(f.added for f in files),

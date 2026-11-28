@@ -9,7 +9,7 @@ from typing import Any, Optional
 
 from rich.console import Console
 
-from ..diff.explain import DiffExplanation
+from ..diff.explain import DiffExplanation, plural
 from ..diff.git_diff import GitError
 from ..diff.render import render_markdown, render_text
 from ..diff.service import explain_diff, git_toplevel, graph_covers
@@ -93,7 +93,7 @@ def run_map(console: Console, db_manager: Any, repo: Optional[str], output: Opti
     target = Path(output or "cgc-map.html")
     target.write_text(html, encoding="utf-8")
     console.print(
-        f"[green]✓[/green] Mapped {len(snapshot.files)} files and {len(snapshot.links)} call links to [bold]{target}[/bold]"
+        f"[green]✓[/green] Mapped {plural(len(snapshot.files), 'file')} and {plural(len(snapshot.links), 'call link')} to [bold]{target}[/bold]"
     )
     if open_browser:
         webbrowser.open(target.resolve().as_uri())

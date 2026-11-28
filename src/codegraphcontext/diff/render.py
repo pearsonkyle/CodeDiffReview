@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .explain import DiffExplanation
+from .explain import DiffExplanation, plural
 from .impact import CallerRef
 from .symbols import ChangedSymbol
 
@@ -77,7 +77,7 @@ def render_markdown(result: DiffExplanation) -> str:
         lines += ["### This diff is several independent changes", ""]
         for i, group in enumerate(result.groups.groups, 1):
             shown = ", ".join(_code(p) for p in group[:6]) + (f" and {len(group) - 6} more" if len(group) > 6 else "")
-            lines.append(f"{i}. {len(group)} files: {shown}")
+            lines.append(f"{i}. {plural(len(group), 'file')}: {shown}")
         lines += ["", "Nothing in the graph links these groups, so they could be reviewed or merged separately.", ""]
     if result.groups.tests:
         shown = ", ".join(_code(p) for p in result.groups.tests[:6])
@@ -106,7 +106,9 @@ def render_markdown(result: DiffExplanation) -> str:
     if complex_symbols:
         lines += ["### Complex code touched", ""]
         for symbol in complex_symbols[:8]:
-            lines.append(f"- {_code(symbol.qualname)} in {_code(symbol.path)}: cyclomatic complexity {symbol.complexity}")
+            lines.append(
+                f"- {_code(symbol.qualname)} in {_code(symbol.path)}: cyclomatic complexity {symbol.complexity}"
+            )
         lines.append("")
 
     gaps = [f"{name}: {lane.reason}" for name, lane in result.lanes.items() if lane.status != "available"]
@@ -123,9 +125,13 @@ def render_text(result: DiffExplanation) -> str:
     out = [result.headline(), ""]
     for symbol in result.reading_order:
         impact = result.impacts.get(symbol.key)
-        outside = f"  [{len(impact.outside_production)} outside callers]" if impact and impact.outside_production else ""
+        outside = (
+            f"  [{len(impact.outside_production)} outside callers]" if impact and impact.outside_production else ""
+        )
         flag = "  BREAKING" if impact and impact.breaking else ""
-        out.append(f"  {symbol.path}:{symbol.start}  {symbol.qualname}  {_describe(symbol).replace('`', '')}{outside}{flag}")
+        out.append(
+            f"  {symbol.path}:{symbol.start}  {symbol.qualname}  {_describe(symbol).replace('`', '')}{outside}{flag}"
+        )
     for name, lane in result.lanes.items():
         if lane.status != "available":
             out.append(f"  ({name} {lane.status}: {lane.reason})")
