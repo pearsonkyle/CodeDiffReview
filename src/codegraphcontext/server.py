@@ -533,6 +533,29 @@ class MCPServer:
         except Exception as e:
             return {"error": f"Failed to analyze architectural evolution: {e}"}
 
+    def explain_diff_tool(self, **args) -> Dict[str, Any]:
+        """Structured explanation of a diff; see ``codegraphcontext.diff``."""
+        from .diff.git_diff import GitError
+        from .diff.render import render_markdown
+        from .diff.service import explain_diff
+
+        repo_path = args.get("repo_path") or args.get("path") or str(self.cwd)
+        try:
+            result = explain_diff(
+                self.db_manager,
+                getattr(self, "graph_builder", None),
+                Path(repo_path),
+                args.get("revspec"),
+                depth=int(args.get("depth", 2)),
+            )
+        except GitError as exc:
+            return {"error": str(exc), "error_type": "invalid_arguments"}
+        except Exception as exc:
+            return {"error": f"Failed to explain diff: {exc}"}
+        if args.get("format") == "markdown":
+            return {"success": True, "headline": result.headline(), "markdown": render_markdown(result)}
+        return {"success": True, **result.to_dict()}
+
     def discover_codegraph_contexts_tool(self, **args) -> Dict[str, Any]:
         from .utils.path_sandbox import is_path_allowed, clamp_discovery_depth
 
@@ -810,6 +833,7 @@ class MCPServer:
             "simulate_metrics": self.simulate_metrics_tool,
             "simulate_architectural_change": self.simulate_architectural_change_tool,
             "analyze_architectural_evolution": self.analyze_architectural_evolution_tool,
+            "explain_diff": self.explain_diff_tool,
         }
         handler = tool_map.get(tool_name)
         if handler:

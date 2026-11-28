@@ -1949,6 +1949,87 @@ def delete(
         delete_helper(path, context)
 
 
+@app.command("explain-diff")
+def explain_diff_command(
+    revspec: Optional[str] = typer.Argument(None, help="Commit, or range such as main..HEAD. Omit for uncommitted work."),
+    repo: Optional[str] = typer.Option(None, "--repo", "-r", help="Repository path. Defaults to the current directory."),
+    output_format: str = typer.Option("text", "--format", "-f", help="text, markdown, json or html"),
+    output: Optional[str] = typer.Option(None, "--output", "-o", help="Write to a file instead of stdout."),
+    depth: int = typer.Option(2, "--depth", "-d", min=1, max=5, help="How many caller levels to walk."),
+    no_graph: bool = typer.Option(False, "--no-graph", help="Skip the graph: symbols only, no callers."),
+    context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
+):
+    """
+    Explain a diff or merge request using the code graph.
+
+    Maps every changed line to the function or class it sits in, classifies
+    the change (added, removed, renamed, signature, body), lists callers
+    outside the diff, splits unrelated changes apart and suggests a reading
+    order. No LLM is involved.
+
+    Examples:
+        cgc explain-diff                      # uncommitted work
+        cgc explain-diff main..HEAD -f markdown > review.md
+        cgc explain-diff HEAD -f html -o review.html
+    """
+    import sys as _sys
+    from . import cli_helpers as _cli_helpers
+    from .diff_commands import run_explain_diff
+
+    # stdout carries only the explanation (pipe-safe for json/markdown); init
+    # chatter goes to stderr for the init window, as `cgc diagram` does.
+    _prev_console_file = _cli_helpers.console._file
+    if output is None:
+        _cli_helpers.console.file = _sys.stderr
+    try:
+        _load_credentials()
+        db_manager, graph_builder, _, _ = _initialize_services(context)
+    finally:
+        _cli_helpers.console._file = _prev_console_file
+    try:
+        code = run_explain_diff(
+            console, db_manager, graph_builder, revspec, repo, output_format, output, depth, not no_graph
+        )
+    finally:
+        try:
+            db_manager.close_driver()
+        except Exception:
+            pass
+    if code:
+        raise typer.Exit(code=code)
+
+
+@app.command("map")
+def map_command(
+    repo: Optional[str] = typer.Option(None, "--repo", "-r", help="Repository path. Defaults to the current directory."),
+    output: Optional[str] = typer.Option(None, "--output", "-o", help="HTML file to write (default cgc-map.html)."),
+    open_browser: bool = typer.Option(False, "--open", help="Open the map in a browser."),
+    context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
+):
+    """
+    Draw an interactive architecture map and complexity map of an indexed repository.
+
+    Writes one self-contained HTML file (no network access needed to view it).
+
+    Examples:
+        cgc map --open
+        cgc map -r ~/src/project -o project-map.html
+    """
+    from .diff_commands import run_map
+
+    _load_credentials()
+    db_manager, _, _, _ = _initialize_services(context)
+    try:
+        code = run_map(console, db_manager, repo, output, open_browser)
+    finally:
+        try:
+            db_manager.close_driver()
+        except Exception:
+            pass
+    if code:
+        raise typer.Exit(code=code)
+
+
 @app.command()
 def report(
     output: Optional[str] = typer.Option(None, "--output", "-o", help="Output file path. Defaults to CGC_REPORT.md in the current directory."),

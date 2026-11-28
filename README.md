@@ -80,6 +80,8 @@ A powerful **MCP server** and **CLI toolkit** that indexes local code into a gra
 * [🤖 MCP Server](#-for-mcp-server-mode) 
 * [🗄️ Database Options](#database-options)
 * [🔬 SCIP indexing (optional)](#scip-indexing-optional)
+* [🔍 Explain a diff or merge request](#-explain-a-diff-or-merge-request)
+* [🗺️ Map the repository](#️-map-the-repository)
 
 ---
 
@@ -98,6 +100,45 @@ A powerful **MCP server** and **CLI toolkit** that indexes local code into a gra
 ### 🤖 Powering your AI Assistant
 > Use natural language to query complex call-chains via MCP.
 ![Using the MCP server](https://github.com/CodeGraphContext/CodeGraphContext/blob/main/images/Usecase.gif)
+
+### 🔍 Explain a diff or merge request
+> `cgc explain-diff` reads a commit, a branch range or your uncommitted work and explains it with the graph: what changed at the symbol level, who calls it from outside the diff, what may break, and which order to read it in. No LLM is involved.
+
+```bash
+cgc explain-diff                         # uncommitted work
+cgc explain-diff main..HEAD -f markdown  # paste into a PR or MR description
+cgc explain-diff HEAD -f html -o review.html
+```
+
+![A diff explanation: five headline numbers, then every indexed file as a treemap with the changed files lit amber and the files that call them marked violet](images/cgc-explain-diff.png)
+
+Every changed symbol with callers outside the diff, so a reviewer sees what the change reaches before reading it:
+
+![Changed symbols on the right, each joined to the functions outside the diff that call it](images/cgc-explain-diff-callers.png)
+
+What it reports:
+
+- **Symbol changes.** Each changed line is mapped to its function or class and classified as added, removed, renamed, signature changed or body changed. Signature changes are judged for callers: a removed, reordered or required new parameter is `breaking`; a new parameter with a default is `compatible`.
+- **Callers outside the diff.** Production callers and test callers are listed separately, with a bounded walk further up the call chain (`--depth`).
+- **Independent changes.** When nothing in the graph links two groups of changed files, the diff is reported as separate changes that could be reviewed or merged on their own.
+- **Reading order.** Callees before callers, one group at a time.
+- **What was not checked.** A part that could not run (no index, a file that failed to parse) says so instead of looking empty.
+
+The same explanation is available to AI assistants as the `explain_diff` MCP tool (JSON or Markdown).
+
+### 🗺️ Map the repository
+> `cgc map --open` writes one self-contained HTML file with two views of an indexed repository.
+
+The **architecture map** groups files by directory and joins areas whose code calls each other. Click a file to light up every file that calls into it:
+
+![Architecture map: files as dots grouped by directory, bands between related areas, and one file selected with the 13 files that call it highlighted](images/cgc-map-architecture.png)
+
+The **complexity map** nests folders as discs, sizes files by lines and colours them by their most complex function, with the hardest functions and the busiest complex files listed beside it:
+
+![Complexity map: nested discs per folder, files coloured from simple to very high cyclomatic complexity, with a side panel of the most complex functions and hotspots](images/cgc-map-complexity.png)
+
+Both pages work offline: no CDN, no external fonts, and repository names reach the page only as text.
+
 
 ---
 

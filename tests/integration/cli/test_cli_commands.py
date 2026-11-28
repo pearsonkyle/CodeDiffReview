@@ -517,6 +517,10 @@ def test_all_canonical_cli_commands_run_with_kuzudb(kuzudb_env, cli_test_stubs, 
         ["export", bundle_export],
         ["load", bundle_file],
         ["report"],
+        ["explain-diff", "--no-graph"],
+        # The stub graph indexes no repository, so `map` is smoke-tested
+        # through its help; tests/unit/viz covers the rendering.
+        ["map", "--help"],
     ]
 
     source_inventory = _inventory_from_main_source()
