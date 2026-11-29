@@ -530,6 +530,46 @@ TOOLS = {
         }
     },
 
+    "explain_diff": {
+        "name": "explain_diff",
+        "description": (
+            "Explain a git diff, commit or merge request using the code graph. Maps every changed line to "
+            "its function or class, classifies each change (added, removed, renamed, signature, body), "
+            "flags signature changes that can break callers, lists callers outside the diff, splits "
+            "unrelated changes into independent groups and returns a callee-first reading order. "
+            "Read-only and deterministic: no LLM is called. Use it before reviewing or summarizing a change."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "revspec": {
+                    "type": "string",
+                    "description": (
+                        "A commit (reviewed against its first parent) or a range such as 'main..HEAD' "
+                        "(merge base to head, as a PR shows it). Omit for uncommitted work."
+                    ),
+                },
+                "repo_path": {
+                    "type": "string",
+                    "description": "Path inside the git repository (defaults to the current workspace).",
+                },
+                "depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "default": 2,
+                    "description": "How many caller levels to walk for the transitive blast radius.",
+                },
+                "format": {
+                    "type": "string",
+                    "enum": ["json", "markdown"],
+                    "default": "json",
+                    "description": "json returns the structured explanation; markdown a ready-to-post review guide.",
+                },
+            },
+        },
+    },
+
     "analyze_architectural_evolution": {
         "name": "analyze_architectural_evolution",
         "description": "Analyze repository growth trend and identify Technical Debt Hotspots (combining code complexity and Git commit churn).",

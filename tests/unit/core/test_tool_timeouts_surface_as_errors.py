@@ -61,6 +61,7 @@ ARGS = {
     "find_datasource_nodes": [{}],
     "simulate_metrics": [{"repo_path": "/r"}],
     "simulate_architectural_change": [{"repo_path": "/r", "changes": []}],
+    "explain_diff": [{"repo_path": "/r"}],
 }
 
 
