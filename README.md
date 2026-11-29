@@ -1,3 +1,9 @@
+# 🔍 CodeDiffReview
+
+**CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) (MIT) that adds graph-backed diff review and repository maps:** [`cgc explain-diff`](#-explain-a-diff-or-merge-request) and [`cgc map`](#️-map-the-repository). The command, the Python package and everything below are CodeGraphContext's, so its docs and links still apply.
+
+---
+
 # 🏗️ CodeGraphContext (CGC)
 
 **Turn code repositories into a queryable graph for AI agents.**
