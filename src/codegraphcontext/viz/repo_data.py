@@ -3,11 +3,29 @@
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from pathlib import PurePosixPath
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Optional
 
 from ..diff.explain import file_churn
+
+#: Directory names whose files support the code rather than ship with it:
+#: test fixtures, vendored and generated code, examples, benches and build output.
+SUPPORT_DIRS = frozenset(
+    {
+        "fixtures", "fixture", "__fixtures__", "testdata", "test_data", "sample_projects",
+        "vendor", "vendored", "third_party", "node_modules", "site-packages", ".venv",
+        "generated", "__generated__", "examples", "example", "benchmarks", "bench",
+        "dist", "build",
+    }
+)  # fmt: skip
+
+
+def is_support_path(path: str) -> bool:
+    """True for a file under a fixture, vendored, generated, example, bench or build folder."""
+    return any(part in SUPPORT_DIRS for part in PurePosixPath(path).parts[:-1])
+
 
 #: Files larger than this are sized by their last indexed line instead of being read.
 _MAX_READ_BYTES = 2_000_000
@@ -56,6 +74,20 @@ class RepoSnapshot:
     files: dict[str, FileInfo]
     functions: list[FunctionInfo] = field(default_factory=list)
     links: dict[tuple[str, str], int] = field(default_factory=dict)
+    #: How many files :meth:`shipped_only` left out.
+    left_out: int = 0
+
+    def shipped_only(self, keep: Iterable[str] = ()) -> "RepoSnapshot":
+        """The same snapshot without support files (see :func:`is_support_path`), except ``keep``."""
+        keep = set(keep)
+        files = {p: f for p, f in self.files.items() if p in keep or not is_support_path(p)}
+        return replace(
+            self,
+            files=files,
+            functions=[f for f in self.functions if f.path in files],
+            links={pair: n for pair, n in self.links.items() if pair[0] in files and pair[1] in files},
+            left_out=len(self.files) - len(files),
+        )
 
     def top_functions(self, n: int = 10) -> list[FunctionInfo]:
         return sorted(self.functions, key=lambda f: (-f.complexity, f.path, f.line))[:n]

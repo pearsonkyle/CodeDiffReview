@@ -110,6 +110,10 @@ cgc explain-diff main..HEAD -f markdown  # paste into a PR or MR description
 cgc explain-diff HEAD -f html -o review.html
 ```
 
+![Scrolling through a diff explanation: five headline numbers, a treemap of every indexed file with the changed files lit amber and their callers violet, then who calls what changed, the reading order and the independent changes](images/cgc-explain-diff-demo.gif)
+
+The blast radius up close. Every indexed file is a cell sized by lines; changed files are amber, files that call them are violet and files further up the call chain are shaded:
+
 ![A diff explanation: five headline numbers, then every indexed file as a treemap with the changed files lit amber and the files that call them marked violet](images/cgc-explain-diff.png)
 
 Every changed symbol with callers outside the diff, so a reviewer sees what the change reaches before reading it:
@@ -129,15 +133,21 @@ The same explanation is available to AI assistants as the `explain_diff` MCP too
 ### 🗺️ Map the repository
 > `cgc map --open` writes one self-contained HTML file with two views of an indexed repository.
 
-The **architecture map** groups files by directory and joins areas whose code calls each other. Click a file to light up every file that calls into it:
+The **architecture map** groups files by directory and joins areas whose code calls each other. Click a file to light up every file that calls into it, zoom in to read the smaller areas, and drag to move around:
 
-![Architecture map: files as dots grouped by directory, bands between related areas, and one file selected with the 13 files that call it highlighted](images/cgc-map-architecture.png)
+![Clicking core/database.py lights up the 13 files that call it, then the map zooms, pans, resets and switches to the complexity view](images/cgc-map-demo.gif)
 
 The **complexity map** nests folders as discs, sizes files by lines and colours them by their most complex function, with the hardest functions and the busiest complex files listed beside it:
 
 ![Complexity map: nested discs per folder, files coloured from simple to very high cyclomatic complexity, with a side panel of the most complex functions and hotspots](images/cgc-map-complexity.png)
 
-Both pages work offline: no CDN, no external fonts, and repository names reach the page only as text.
+The map draws the code you ship. Test fixtures, vendored, generated, example and build folders are left out; `cgc map --all` draws them too.
+
+Both pages work on phones and tablets. The maps zoom with a pinch or the + and − buttons, a tap names a file, the treemap switches to a portrait layout, and the caller diagram becomes a list:
+
+<p align="center"><img src="images/cgc-phone-demo.gif" width="300" alt="On a phone: zooming the architecture map, tapping a file to see its callers, then scrolling a diff explanation with its portrait treemap and caller lists"></p>
+
+Both pages work offline: no CDN, no external fonts, and repository names reach the page only as text. To refresh these screenshots and GIFs after changing the pages, see [scripts/visuals](scripts/visuals/README.md).
 
 
 ---

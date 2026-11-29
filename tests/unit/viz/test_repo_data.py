@@ -39,3 +39,39 @@ def test_snapshot_aggregates_functions_links_and_sizes(tmp_path):
     assert [f.qualname for f in snap.top_functions(1)] == ["f"]
     assert snap.callers_of("pkg/a.py") == ["pkg/b.py"]
     assert snap.hotspots(1)[0].path == "pkg/a.py"
+
+
+def test_support_paths_are_fixtures_vendored_generated_and_build_output():
+    from codegraphcontext.viz.repo_data import is_support_path
+
+    for path in [
+        "tests/fixtures/sample_projects/app/x.py",
+        "pkg/testdata/a.go",
+        "web/node_modules/lib/index.js",
+        "third_party/zlib/z.c",
+        "vendor/github.com/x/y.go",
+        "examples/demo.py",
+        "benchmarks/run.py",
+        "src/__generated__/schema.ts",
+        "dist/app.js",
+    ]:
+        assert is_support_path(path), path
+    for path in ["src/app/core.py", "tests/unit/test_core.py", "lib/builder.py", "src/examples_api.py"]:
+        assert not is_support_path(path), path
+
+
+def test_shipped_only_drops_support_files_but_keeps_the_ones_asked_for(tmp_path):
+    from codegraphcontext.viz.repo_data import FileInfo, FunctionInfo, RepoSnapshot
+
+    snap = RepoSnapshot(
+        root=tmp_path,
+        files={p: FileInfo(p, loc=10) for p in ["src/a.py", "tests/fixtures/f.py", "vendor/v.py"]},
+        functions=[FunctionInfo("tests/fixtures/f.py", "fx", None, 1, 3), FunctionInfo("src/a.py", "a", None, 1, 2)],
+        links={("tests/fixtures/f.py", "src/a.py"): 2, ("src/a.py", "vendor/v.py"): 1},
+    )
+    shipped = snap.shipped_only(keep={"vendor/v.py"})
+    assert set(shipped.files) == {"src/a.py", "vendor/v.py"}
+    assert [f.name for f in shipped.functions] == ["a"]
+    assert shipped.links == {("src/a.py", "vendor/v.py"): 1}
+    assert shipped.left_out == 1
+    assert snap.shipped_only().left_out == 2

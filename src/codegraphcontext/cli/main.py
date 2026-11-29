@@ -2004,6 +2004,9 @@ def map_command(
     repo: Optional[str] = typer.Option(None, "--repo", "-r", help="Repository path. Defaults to the current directory."),
     output: Optional[str] = typer.Option(None, "--output", "-o", help="HTML file to write (default cgc-map.html)."),
     open_browser: bool = typer.Option(False, "--open", help="Open the map in a browser."),
+    include_all: bool = typer.Option(
+        False, "--all", help="Also draw test fixtures, vendored, generated, example and build files."
+    ),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
 ):
     """
@@ -2020,7 +2023,7 @@ def map_command(
     _load_credentials()
     db_manager, _, _, _ = _initialize_services(context)
     try:
-        code = run_map(console, db_manager, repo, output, open_browser)
+        code = run_map(console, db_manager, repo, output, open_browser, include_all)
     finally:
         try:
             db_manager.close_driver()

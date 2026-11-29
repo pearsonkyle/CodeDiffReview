@@ -28,3 +28,16 @@ node scripts/visuals/readme_screenshots.js /tmp/diff.html /tmp/map.html images c
 ```
 
 The last argument is the file selected in the architecture screenshot.
+
+## Record the README GIFs
+
+Same inputs; needs ffmpeg as well:
+
+```bash
+node scripts/visuals/readme_gifs.js /tmp/diff.html /tmp/map.html images core/database.py
+```
+
+It writes `cgc-map-demo.gif` (select a file, zoom, pan, switch views), `cgc-explain-diff-demo.gif`
+(hover the treemap, scroll the report) and `cgc-phone-demo.gif` (the same on an iPhone-sized
+screen). Scrolling scenes are assembled from one screenshot per frame, because screen recordings
+tear while the page scrolls.

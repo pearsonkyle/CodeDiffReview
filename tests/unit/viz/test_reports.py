@@ -169,3 +169,17 @@ def test_plural_labels():
 
     assert '" files"' not in PAGE_TEMPLATE  # counts go through plural(), so "1 file" not "1 files"
     assert "function plural(" in PAGE_TEMPLATE
+
+
+def test_diff_report_draws_shipped_code_plus_everything_the_diff_touches(tmp_path):
+    from codegraphcontext.cli.diff_commands import report_snapshot
+
+    snap = snapshot(tmp_path)
+    snap.files["tests/fixtures/app.py"] = FileInfo("tests/fixtures/app.py", loc=40)
+    snap.files["vendor/lib.py"] = FileInfo("vendor/lib.py", loc=40)
+    result = explanation()
+    result.impacts[result.symbols[0].key].outside_production.append(CallerRef("vendor/lib.py", "use", None, 1))
+    drawn = report_snapshot(result, snap)
+    assert "tests/fixtures/app.py" not in drawn.files
+    assert "vendor/lib.py" in drawn.files  # a caller of the change stays on the map
+    assert "core/db.py" in drawn.files
