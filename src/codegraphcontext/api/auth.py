@@ -25,7 +25,7 @@ from fastapi import Header, HTTPException
 logger = logging.getLogger(__name__)
 
 # Config/env key that holds the API key. Reused as the config_manager key so
-# ``cgc config set CGC_API_KEY <value>`` works as well.
+# ``cdr config set CGC_API_KEY <value>`` works as well.
 API_KEY_ENV = "CGC_API_KEY"
 
 # Comma-separated allowlists for the MCP transport's DNS-rebinding protection.

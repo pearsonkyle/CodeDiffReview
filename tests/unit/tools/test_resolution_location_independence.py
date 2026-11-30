@@ -128,7 +128,7 @@ def test_import_path_match_ignores_the_checkout_location():
 
 # ── the indexed root is itself the top-level package ─────────────────────────
 # `add_package_to_graph` indexes a package directory (…/site-packages/requests)
-# and `cgc index src/mypkg` does the same: imports name the package itself, so
+# and `cdr index src/mypkg` does the same: imports name the package itself, so
 # matching must keep the repository directory's own name in the path.
 
 PKG_FILES = {

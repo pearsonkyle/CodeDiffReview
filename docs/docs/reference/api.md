@@ -1,15 +1,15 @@
 # HTTP API Reference
 
-CodeGraphContext ships a **CGC Gateway** HTTP server for ChatGPT Actions, Claude connectors, and custom web frontends. It wraps the same MCP tool surface exposed by `cgc mcp start`.
+CodeGraphContext ships a **CGC Gateway** HTTP server for ChatGPT Actions, Claude connectors, and custom web frontends. It wraps the same MCP tool surface exposed by `cdr mcp start`.
 
 ---
 
 ## Starting the Server
 
 ```bash
-cgc api start
-cgc api start --host 127.0.0.1 --port 8080
-cgc api start --reload   # development only
+cdr api start
+cdr api start --host 127.0.0.1 --port 8080
+cdr api start --reload   # development only
 ```
 
 The server loads credentials from the same configuration chain as the CLI (`~/.codegraphcontext/.env`, context resolution, etc.).
@@ -70,7 +70,7 @@ curl -s http://localhost:8000/api/v1/status
 
 | Interface | Transport | Typical use |
 | :--- | :--- | :--- |
-| `cgc mcp start` | stdio | Cursor, Claude Desktop, VS Code |
-| `cgc api start` | HTTP / SSE | Web apps, ChatGPT Actions, remote agents |
+| `cdr mcp start` | stdio | Cursor, Claude Desktop, VS Code |
+| `cdr api start` | HTTP / SSE | Web apps, ChatGPT Actions, remote agents |
 
 Both paths share the same graph database and tool implementations.

@@ -1,4 +1,4 @@
-"""Regression tests for command-to-command delegation and `cgc index` exit codes."""
+"""Regression tests for command-to-command delegation and `cdr index` exit codes."""
 import re
 import ast
 import inspect
@@ -55,9 +55,9 @@ def test_no_command_delegates_without_supplying_typer_defaults():
     sentinel — which is truthy, and which leaks into user-facing errors.
 
     This guards the whole bug class, not just the instances found so far:
-      - bundle_load -> bundle_import omitted `context`, making `cgc bundle
-        load` and `cgc load` fail 100% of the time.
-      - index_abbrev -> index omitted `summarize`, so `cgc i` always printed
+      - bundle_load -> bundle_import omitted `context`, making `cdr bundle
+        load` and `cdr load` fail 100% of the time.
+      - index_abbrev -> index omitted `summarize`, so `cdr i` always printed
         the codebase summary.
     """
     tree = ast.parse(inspect.getsource(cli_main))

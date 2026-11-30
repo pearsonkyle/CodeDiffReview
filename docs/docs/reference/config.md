@@ -10,7 +10,7 @@ These three points are the most common sources of confusion in older docs and is
 
 ### Default database backend
 
-An explicit `CGC_RUNTIME_DB_TYPE` override takes precedence over `DEFAULT_DATABASE` (`cgc config db`). Without either, CGC considers:
+An explicit `CGC_RUNTIME_DB_TYPE` override takes precedence over `DEFAULT_DATABASE` (`cdr config db`). Without either, CGC considers:
 
 1. FalkorDB Remote when `FALKORDB_HOST` is configured.
 2. FalkorDB Lite when usable (Unix and Python 3.12+).
@@ -22,10 +22,10 @@ Python/platform dependency markers affect which drivers exist. In particular, CG
 
 ### Neo4j username key
 
-Use **`NEO4J_USERNAME`**, not `NEO4J_USER`. The latter is not a valid `cgc config set` key.
+Use **`NEO4J_USERNAME`**, not `NEO4J_USER`. The latter is not a valid `cdr config set` key.
 
 ```bash
-cgc config set NEO4J_USERNAME neo4j
+cdr config set NEO4J_USERNAME neo4j
 ```
 
 ### Project-local `.env` files
@@ -38,7 +38,7 @@ See [Project-Local Environment Files](#project-local-environment-files) below fo
 
 ---
 
-## The `cgc config` CLI Utility
+## The `cdr config` CLI Utility
 
 Use the `config` command group to inspect and modify settings from your terminal.
 
@@ -46,7 +46,7 @@ Use the `config` command group to inspect and modify settings from your terminal
 Prints the merged configuration values (resolving defaults, global `.env`, and local workspaces):
 
 ```bash
-cgc config show
+cdr config show
 ```
 
 ### 2. Set Configuration Values
@@ -54,19 +54,19 @@ Persists key-value settings to the global environment configuration file:
 
 ```bash
 # Set default database engine
-cgc config set DEFAULT_DATABASE falkordb
+cdr config set DEFAULT_DATABASE falkordb
 
 # Change file size threshold (in MB)
-cgc config set MAX_FILE_SIZE_MB 25
+cdr config set MAX_FILE_SIZE_MB 25
 ```
 
-`DEFAULT_DATABASE` is the supported configuration key for selecting the database backend. `DEFAULT_BACKEND` is not a valid `cgc config` key.
+`DEFAULT_DATABASE` is the supported configuration key for selecting the database backend. `DEFAULT_BACKEND` is not a valid `cdr config` key.
 
 ### 3. Database Selection Shortcut
 Quickly updates the `DEFAULT_DATABASE` key:
 
 ```bash
-cgc config db falkordb
+cdr config db falkordb
 ```
 
 Valid database backend identifiers: `kuzudb`, `ladybugdb`, `falkordb` (Lite/embedded), `falkordb-remote`, `neo4j`, and `nornic`.
@@ -75,7 +75,7 @@ Valid database backend identifiers: `kuzudb`, `ladybugdb`, `falkordb` (Lite/embe
 Restores all keys to factory configurations:
 
 ```bash
-cgc config reset
+cdr config reset
 ```
 
 ---
@@ -86,18 +86,18 @@ cgc config reset
 
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
-| **`ALLOW_DB_DELETION`** | `false` | Enables destructive database operations, including `cgc clean` and `cgc delete` (`cgc rm`). |
+| **`ALLOW_DB_DELETION`** | `false` | Enables destructive database operations, including `cdr clean` and `cdr delete` (`cdr rm`). |
 
-`cgc clean` and `cgc delete` exit with an error while this setting is `false`. Enable it explicitly before running either command:
+`cdr clean` and `cdr delete` exit with an error while this setting is `false`. Enable it explicitly before running either command:
 
 ```bash
-cgc config set ALLOW_DB_DELETION true
+cdr config set ALLOW_DB_DELETION true
 ```
 
 After the operation, restore the safety guard:
 
 ```bash
-cgc config set ALLOW_DB_DELETION false
+cdr config set ALLOW_DB_DELETION false
 ```
 
 ### Core Engine Settings
@@ -198,8 +198,8 @@ Override flags:
 
 CGC resolves configuration keys in the following hierarchical priority (highest level overrides lower levels):
 
-1. **CLI flag parameters** — e.g. `cgc index --db neo4j`.
+1. **CLI flag parameters** — e.g. `cdr index --db neo4j`.
 2. **Runtime environment variables** — shell/CI exports and `CGC_RUNTIME_DB_TYPE`.
 3. **Project-local env** — `.codegraphcontext/.env` / `.env` (per-repo mode only; see above).
-4. **User global settings** — `~/.codegraphcontext/.env` (including values from `cgc config set`).
+4. **User global settings** — `~/.codegraphcontext/.env` (including values from `cdr config set`).
 5. **System defaults** — hardcoded fallbacks in the package.

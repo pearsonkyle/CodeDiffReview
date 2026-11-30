@@ -2003,7 +2003,7 @@ class GraphWriter:
         (#1393).  On FalkorDB Lite an index created while parallel workers are
         still writing can come up operational but empty, so those MATCHes
         silently match zero rows: the symbols persist, but not one
-        ``File-[:CONTAINS]`` edge does, and the scoped ``cgc stats`` counters
+        ``File-[:CONTAINS]`` edge does, and the scoped ``cdr stats`` counters
         (which traverse ``Repository-[:CONTAINS*]->Function``) report 0.
         Detect the label-wise all-unlinked state, warn, and back-fill the
         edges from the already-stored ``path`` property.  Partially linked

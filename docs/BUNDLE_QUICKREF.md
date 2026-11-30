@@ -4,13 +4,13 @@
 
 ```bash
 # Load a pre-indexed bundle
-cgc load numpy.cgc
+cdr load numpy.cgc
 
 # Export your project
-cgc export my-project.cgc --repo /path/to/project
+cdr export my-project.cgc --repo /path/to/project
 
 # Import a bundle
-cgc bundle import bundle.cgc --clear
+cdr bundle import bundle.cgc --clear
 ```
 
 ## 📦 Bundle Commands
@@ -18,37 +18,37 @@ cgc bundle import bundle.cgc --clear
 ### Export
 ```bash
 # Export specific repository
-cgc bundle export OUTPUT.cgc --repo /path/to/repo
+cdr bundle export OUTPUT.cgc --repo /path/to/repo
 
 # Export all indexed repositories
-cgc bundle export all-repos.cgc
+cdr bundle export all-repos.cgc
 
 # Export without statistics (faster)
-cgc bundle export quick.cgc --repo /path/to/repo --no-stats
+cdr bundle export quick.cgc --repo /path/to/repo --no-stats
 
 # Shortcut
-cgc export OUTPUT.cgc --repo /path/to/repo
+cdr export OUTPUT.cgc --repo /path/to/repo
 ```
 
 ### Import
 ```bash
 # Import bundle (add to existing graph)
-cgc bundle import BUNDLE.cgc
+cdr bundle import BUNDLE.cgc
 
 # Import and clear existing data
-cgc bundle import BUNDLE.cgc --clear
+cdr bundle import BUNDLE.cgc --clear
 ```
 
 ### Load
 ```bash
 # Load bundle (convenience command)
-cgc load BUNDLE.cgc
+cdr load BUNDLE.cgc
 
 # Load and clear existing data
-cgc load BUNDLE.cgc --clear
+cdr load BUNDLE.cgc --clear
 
 # Future: Download from registry
-cgc load numpy  # Will download numpy.cgc
+cdr load numpy  # Will download numpy.cgc
 ```
 
 ## 🌐 Download Pre-indexed Bundles
@@ -58,10 +58,10 @@ cgc load numpy  # Will download numpy.cgc
 wget https://github.com/CodeGraphContext/CodeGraphContext/releases/latest/download/numpy-1.26.4.cgc
 
 # Load it
-cgc load numpy-1.26.4.cgc
+cdr load numpy-1.26.4.cgc
 
 # Start using
-cgc find name linalg
+cdr find name linalg
 ```
 
 ## 🛠️ Create Your Own Bundle
@@ -69,10 +69,10 @@ cgc find name linalg
 ### Method 1: From Existing Index
 ```bash
 # Index your project
-cgc index /path/to/project
+cdr index /path/to/project
 
 # Export to bundle
-cgc export my-project.cgc --repo /path/to/project
+cdr export my-project.cgc --repo /path/to/project
 ```
 
 ### Method 2: Using Helper Script
@@ -91,14 +91,14 @@ git clone https://github.com/owner/repo
 cd repo
 
 # Index it
-cgc index .
+cdr index .
 
 # Get version info
 COMMIT=$(git rev-parse --short HEAD)
 TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "main")
 
 # Export with version
-cgc export "repo-${TAG}-${COMMIT}.cgc" --repo .
+cdr export "repo-${TAG}-${COMMIT}.cgc" --repo .
 ```
 
 ## 📊 Inspect Bundles
@@ -128,51 +128,51 @@ unzip bundle.cgc -d extracted/
 wget https://github.com/.../numpy.cgc
 
 # Load
-cgc load numpy.cgc
+cdr load numpy.cgc
 
 # Query
-cgc find name array
-cgc analyze deps numpy.linalg
+cdr find name array
+cdr analyze deps numpy.linalg
 ```
 
 ### Workflow 2: Share Team Project
 ```bash
 # Developer A: Create bundle
-cgc index /path/to/company-api
-cgc export company-api.cgc --repo /path/to/company-api
+cdr index /path/to/company-api
+cdr export company-api.cgc --repo /path/to/company-api
 
 # Share file (email, S3, GitHub, etc.)
 
 # Developer B: Load bundle
-cgc load company-api.cgc
+cdr load company-api.cgc
 
 # Start working
-cgc find name authenticate
+cdr find name authenticate
 ```
 
 ### Workflow 3: CI/CD Analysis
 ```bash
 # Load pre-indexed dependencies
-cgc load fastapi.cgc
-cgc load sqlalchemy.cgc
+cdr load fastapi.cgc
+cdr load sqlalchemy.cgc
 
 # Index your code
-cgc index ./my-api
+cdr index ./my-api
 
 # Analyze
-cgc analyze deps my_api
-cgc analyze complexity --threshold 10
+cdr analyze deps my_api
+cdr analyze complexity --threshold 10
 ```
 
 ### Workflow 4: Educational Exploration
 ```bash
 # Load famous codebase
-cgc load django.cgc
+cdr load django.cgc
 
 # Explore
-cgc find name authenticate
-cgc analyze callers authenticate
-cgc analyze chain login authenticate --depth 10
+cdr find name authenticate
+cdr analyze callers authenticate
+cdr analyze chain login authenticate --depth 10
 ```
 
 ## 🎯 Bundle Naming Convention
@@ -223,11 +223,11 @@ unzip -p bundle.cgc metadata.json | jq .repo
 unzip -p bundle.cgc metadata.json | jq .commit
 
 # Use --clear cautiously (deletes existing data)
-cgc load bundle.cgc --clear  # Only if you're sure!
+cdr load bundle.cgc --clear  # Only if you're sure!
 
 # Keep backups before importing
-cgc export backup.cgc  # Backup current state
-cgc load new-bundle.cgc  # Then load new bundle
+cdr export backup.cgc  # Backup current state
+cdr load new-bundle.cgc  # Then load new bundle
 ```
 
 ## 🐛 Troubleshooting
@@ -241,7 +241,7 @@ unzip -t bundle.cgc
 unzip -p bundle.cgc metadata.json | jq .cgc_version
 
 # Try with --clear flag
-cgc load bundle.cgc --clear
+cdr load bundle.cgc --clear
 ```
 
 ### Large Bundle Performance
@@ -250,13 +250,13 @@ cgc load bundle.cgc --clear
 # Import happens in batches of 1000 nodes
 
 # Monitor progress in logs
-cgc load large-bundle.cgc 2>&1 | tee import.log
+cdr load large-bundle.cgc 2>&1 | tee import.log
 ```
 
 ### Version Mismatch
 ```bash
 # Check your CGC version
-cgc --version
+cdr --version
 
 # Check bundle version
 unzip -p bundle.cgc metadata.json | jq .cgc_version
@@ -281,20 +281,20 @@ Download from: [GitHub Releases](https://github.com/CodeGraphContext/CodeGraphCo
 
 ```bash
 # Index management
-cgc index .              # Index current directory
-cgc list                 # List indexed repos
-cgc delete /path/to/repo # Delete indexed repo
-cgc stats                # Show statistics
+cdr index .              # Index current directory
+cdr list                 # List indexed repos
+cdr delete /path/to/repo # Delete indexed repo
+cdr stats                # Show statistics
 
 # Database management
-cgc config db neo4j      # Switch to Neo4j
-cgc config db falkordb   # Switch to FalkorDB
-cgc clean                # Clean orphaned nodes
+cdr config db neo4j      # Switch to Neo4j
+cdr config db falkordb   # Switch to FalkorDB
+cdr clean                # Clean orphaned nodes
 
 # Analysis
-cgc find name <name>     # Find by name
-cgc analyze callers <fn> # Find callers
-cgc analyze deps <mod>   # Analyze dependencies
+cdr find name <name>     # Find by name
+cdr analyze callers <fn> # Find callers
+cdr analyze deps <mod>   # Analyze dependencies
 ```
 
 ## 💡 Pro Tips

@@ -3,7 +3,7 @@
 Utility functions for generating code graph visualizations.
 
 Provides a programmatic API for converting graph query results into
-interactive HTML visualizations, complementing the `cgc visualize` CLI command.
+interactive HTML visualizations, complementing the `cdr visualize` CLI command.
 """
 
 from __future__ import annotations
@@ -159,29 +159,45 @@ def render_html(
   <title>{safe_title}</title>
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    html, body {{ height: 100%; }}
     body {{
       background: #0f172a;
       color: #e2e8f0;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }}
     #header {{
-      padding: 12px 20px;
+      flex: none;
+      padding: 8px 12px 8px 20px;
       background: #1e293b;
       border-bottom: 1px solid #334155;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 6px 12px;
     }}
-    #header h1 {{ font-size: 1rem; font-weight: 600; color: #6366f1; }}
+    #header h1 {{ font-size: 1rem; font-weight: 600; color: #6366f1; overflow-wrap: anywhere; }}
     #header span {{ font-size: 0.75rem; color: #64748b; }}
+    #controls {{ margin-left: auto; display: flex; gap: 6px; }}
+    #controls button {{
+      min-width: 36px; height: 36px; padding: 0 10px;
+      border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
+      font: 600 15px/1 ui-sans-serif, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      cursor: pointer; touch-action: manipulation;
+    }}
+    #controls button:focus-visible {{ outline: 2px solid #6366f1; outline-offset: 2px; }}
     #canvas-container {{
+      flex: 1;
+      min-height: 0;
       width: 100%;
-      height: calc(100vh - 48px);
       position: relative;
     }}
-    canvas {{ display: block; }}
+    canvas {{ display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }}
+    canvas.dragging {{ cursor: grabbing; }}
     #tooltip {{
       position: absolute;
       background: #1e293b;
@@ -191,20 +207,24 @@ def render_html(
       font-size: 0.75rem;
       pointer-events: none;
       display: none;
-      max-width: 280px;
+      max-width: min(280px, calc(100% - 16px));
+      overflow-wrap: anywhere;
       z-index: 10;
     }}
-    #tooltip .node-name {{ color: #6366f1; font-weight: 700; }}
+    #tooltip .node-name {{ color: #818cf8; font-weight: 700; }}
     #tooltip .node-meta {{ color: #94a3b8; margin-top: 4px; }}
     #legend {{
       position: absolute;
       bottom: 16px;
       right: 16px;
+      max-height: calc(100% - 32px);
+      overflow: auto;
       background: #1e293be6;
       border: 1px solid #334155;
       border-radius: 8px;
       padding: 12px;
       font-size: 0.7rem;
+      pointer-events: none;
     }}
     .legend-item {{
       display: flex;
@@ -218,42 +238,61 @@ def render_html(
       border-radius: 50%;
       flex-shrink: 0;
     }}
+    /* Phones: the legend becomes a strip under the graph instead of covering it. */
+    @media (max-width: 640px), (max-height: 480px) {{
+      #header {{ padding-left: 12px; }}
+      #legend {{
+        position: static; flex: none; display: flex; flex-wrap: wrap; gap: 4px 12px;
+        max-height: 30vh; border-radius: 0; border-width: 1px 0 0; padding: 8px 12px;
+      }}
+      .legend-item {{ margin-bottom: 0; }}
+    }}
   </style>
 </head>
 <body>
   <div id="header">
     <h1>🏗 {safe_title}</h1>
     <span id="stats"></span>
+    <div id="controls">
+      <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" id="zoom-fit" aria-label="Fit" title="Fit the graph to the screen">Fit</button>
+    </div>
   </div>
   <div id="canvas-container">
-    <canvas id="graph-canvas"></canvas>
+    <canvas id="graph-canvas" role="img" aria-label="Code graph. Drag to pan, pinch or scroll to zoom, tap a node for details."></canvas>
     <div id="tooltip">
       <div class="node-name" id="tip-name"></div>
       <div class="node-meta" id="tip-meta"></div>
     </div>
-    <div id="legend"></div>
   </div>
+  <div id="legend"></div>
 
   <script>
     const GRAPH = {graph_json};
 
-    // ---- canvas setup ----
+    // ---- canvas setup: sized in CSS pixels, drawn at the screen's pixel density ----
     const container = document.getElementById('canvas-container');
     const canvas = document.getElementById('graph-canvas');
     const ctx = canvas.getContext('2d');
+    let cssW = 1, cssH = 1, dpr = 1;
+    const view = {{ k: 1, x: 0, y: 0 }};   // screen = world * k + (x, y)
+    let pinned = null;                      // the node whose details a tap pinned
 
     function resize() {{
-      canvas.width  = container.clientWidth;
-      canvas.height = container.clientHeight;
+      dpr = window.devicePixelRatio || 1;
+      cssW = Math.max(container.clientWidth, 1);
+      cssH = Math.max(container.clientHeight, 1);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
     }}
     resize();
-    window.addEventListener('resize', () => {{ resize(); simulate(); }});
 
     // ---- stats ----
     document.getElementById('stats').textContent =
       `${{GRAPH.nodes.length}} nodes · ${{GRAPH.edges.length}} edges`;
 
-    // ---- legend ----
+    // ---- legend (text only, never parsed as HTML) ----
     const seen = {{}};
     const legendEl = document.getElementById('legend');
     GRAPH.nodes.forEach(n => {{
@@ -261,14 +300,19 @@ def render_html(
         seen[n.label] = n.color;
         const item = document.createElement('div');
         item.className = 'legend-item';
-        item.innerHTML = `<div class="legend-dot" style="background:${{n.color}}"></div>${{n.label}}`;
+        const dot = document.createElement('div');
+        dot.className = 'legend-dot';
+        dot.style.background = n.color;
+        item.appendChild(dot);
+        item.appendChild(document.createTextNode(n.label));
         legendEl.appendChild(item);
       }}
     }});
+    resize();  // the legend strip may have taken height on phones
 
-    // ---- force simulation (simple spring layout) ----
-    const W = () => canvas.width;
-    const H = () => canvas.height;
+    // ---- force simulation (simple spring layout) in world coordinates ----
+    const W = () => cssW;
+    const H = () => cssH;
     const nodeMap = {{}};
     const positions = {{}};
     const velocities = {{}};
@@ -280,8 +324,6 @@ def render_html(
       velocities[n.id] = {{ x: 0, y: 0 }};
       nodeMap[n.id] = n;
     }});
-
-    const edgeSet = new Set(GRAPH.edges.map(e => e.source + '|' + e.target));
 
     function simulate() {{
       const k  = 80;
@@ -322,14 +364,29 @@ def render_html(
         velocities[a.id].y = (velocities[a.id].y + fy*dt) * damping;
         positions[a.id].x += velocities[a.id].x;
         positions[a.id].y += velocities[a.id].y;
-        // clamp
-        positions[a.id].x = Math.max(24, Math.min(W()-24, positions[a.id].x));
-        positions[a.id].y = Math.max(24, Math.min(H()-24, positions[a.id].y));
       }});
     }}
 
+    // Fit every node (plus its label) inside the canvas, never zooming in past 1.5x.
+    function fit() {{
+      const ids = Object.keys(positions);
+      if (!ids.length) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      ids.forEach(id => {{
+        const p = positions[id];
+        x0 = Math.min(x0, p.x - 40); x1 = Math.max(x1, p.x + 40);
+        y0 = Math.min(y0, p.y - 16); y1 = Math.max(y1, p.y + 30);
+      }});
+      const k = Math.min(cssW / (x1 - x0), cssH / (y1 - y0), 1.5);
+      view.k = k;
+      view.x = (cssW - (x1 - x0) * k) / 2 - x0 * k;
+      view.y = (cssH - (y1 - y0) * k) / 2 - y0 * k;
+    }}
+
     function draw() {{
-      ctx.clearRect(0, 0, W(), H());
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * view.x, dpr * view.y);
       // edges
       GRAPH.edges.forEach(e => {{
         const s = positions[e.source];
@@ -341,13 +398,14 @@ def render_html(
         ctx.strokeStyle = e.color + '99';
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        // arrowhead
+        // arrowhead, drawn at the edge of the target node
         const angle = Math.atan2(t.y - s.y, t.x - s.x);
-        const r = 14;
+        const tipX = t.x - 13*Math.cos(angle), tipY = t.y - 13*Math.sin(angle);
+        const r = 9;
         ctx.beginPath();
-        ctx.moveTo(t.x - r*Math.cos(angle-0.3), t.y - r*Math.sin(angle-0.3));
-        ctx.lineTo(t.x - r*Math.cos(angle), t.y - r*Math.sin(angle));
-        ctx.lineTo(t.x - r*Math.cos(angle+0.3), t.y - r*Math.sin(angle+0.3));
+        ctx.moveTo(tipX - r*Math.cos(angle-0.35), tipY - r*Math.sin(angle-0.35));
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(tipX - r*Math.cos(angle+0.35), tipY - r*Math.sin(angle+0.35));
         ctx.strokeStyle = e.color;
         ctx.lineWidth = 1.5;
         ctx.stroke();
@@ -359,7 +417,7 @@ def render_html(
         ctx.arc(p.x, p.y, 12, 0, 2*Math.PI);
         ctx.fillStyle = n.color;
         ctx.fill();
-        ctx.strokeStyle = '#0f172a';
+        ctx.strokeStyle = n === pinned ? '#ffffff' : '#0f172a';
         ctx.lineWidth = 2;
         ctx.stroke();
         // label
@@ -374,45 +432,118 @@ def render_html(
       }});
     }}
 
-    let frame = 0;
+    // Settle the layout, then fit it to the screen; keep fitting while it settles
+    // unless the user has taken over the view.
+    let frame = 0, userMoved = false;
     function loop() {{
-      if (frame < 200) simulate();
+      if (frame < 200) {{ simulate(); if (!userMoved) fit(); }}
       frame++;
       draw();
       requestAnimationFrame(loop);
     }}
     loop();
 
-    // ---- tooltip ----
+    window.addEventListener('resize', () => {{ resize(); if (!userMoved) fit(); }});
+
+    // ---- zoom and pan ----
+    function zoomAt(f, sx, sy) {{
+      const k = Math.min(Math.max(view.k * f, 0.05), 8);
+      f = k / view.k;
+      view.x = sx - (sx - view.x) * f;
+      view.y = sy - (sy - view.y) * f;
+      view.k = k;
+      userMoved = true;
+    }}
+    document.getElementById('zoom-in').addEventListener('click', () => zoomAt(1.4, cssW/2, cssH/2));
+    document.getElementById('zoom-out').addEventListener('click', () => zoomAt(1/1.4, cssW/2, cssH/2));
+    document.getElementById('zoom-fit').addEventListener('click', () => {{ userMoved = false; fit(); }});
+    canvas.addEventListener('wheel', e => {{
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - rect.left, e.clientY - rect.top);
+    }}, {{ passive: false }});
+
+    // ---- tooltip: hover with a mouse, tap with a finger ----
     const tooltip  = document.getElementById('tooltip');
     const tipName  = document.getElementById('tip-name');
     const tipMeta  = document.getElementById('tip-meta');
-
-    canvas.addEventListener('mousemove', e => {{
-      const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      let hit = null;
+    function nodeAt(sx, sy) {{
+      const wx = (sx - view.x) / view.k, wy = (sy - view.y) / view.k;
+      const reach = Math.max(14, 22 / view.k);  // at least a 22 px target on screen
+      let hit = null, best = Infinity;
       GRAPH.nodes.forEach(n => {{
         const p = positions[n.id];
-        const dx = mx - p.x, dy = my - p.y;
-        if (Math.sqrt(dx*dx + dy*dy) < 14) hit = n;
+        const d = Math.hypot(wx - p.x, wy - p.y);
+        if (d < reach && d < best) {{ best = d; hit = n; }}
       }});
-      if (hit) {{
-        tipName.textContent = hit.name;
-        tipMeta.textContent = [
-          hit.label,
-          hit.file_path ? hit.file_path.split('/').pop() : '',
-          hit.line ? `line ${{hit.line}}` : '',
-        ].filter(Boolean).join(' · ');
-        tooltip.style.display = 'block';
-        tooltip.style.left = (e.clientX - rect.left + 16) + 'px';
-        tooltip.style.top  = (e.clientY - rect.top  - 8)  + 'px';
-      }} else {{
-        tooltip.style.display = 'none';
+      return hit;
+    }}
+    function showTip(n, sx, sy) {{
+      if (!n) {{ tooltip.style.display = 'none'; return; }}
+      tipName.textContent = n.name;
+      tipMeta.textContent = [
+        n.label,
+        n.file_path ? n.file_path.split('/').pop() : '',
+        n.line ? `line ${{n.line}}` : '',
+      ].filter(Boolean).join(' · ');
+      tooltip.style.display = 'block';
+      // keep the tooltip inside the canvas
+      const w = tooltip.offsetWidth, h = tooltip.offsetHeight;
+      const left = sx + 16 + w > cssW ? Math.max(8, sx - 16 - w) : sx + 16;
+      const top = Math.min(Math.max(8, sy - 8), Math.max(8, cssH - h - 8));
+      tooltip.style.left = left + 'px';
+      tooltip.style.top  = top + 'px';
+    }}
+
+    const pointers = new Map();
+    let moved = 0, pinch = 0, last = null;
+    function local(e) {{ const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }}
+    canvas.addEventListener('pointerdown', e => {{
+      pointers.set(e.pointerId, local(e));
+      if (pointers.size === 1) {{ moved = 0; last = local(e); }}
+      if (pointers.size === 2) {{
+        const [a, b] = [...pointers.values()];
+        pinch = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        moved = 99;
+      }}
+      canvas.setPointerCapture(e.pointerId);
+    }});
+    canvas.addEventListener('pointermove', e => {{
+      const [sx, sy] = local(e);
+      if (!pointers.has(e.pointerId)) {{
+        if (e.pointerType === 'mouse' && !pinned) showTip(nodeAt(sx, sy), sx, sy);
+        return;
+      }}
+      pointers.set(e.pointerId, [sx, sy]);
+      if (pointers.size === 2) {{
+        const [a, b] = [...pointers.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        zoomAt(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        pinch = d;
+      }} else if (last) {{
+        moved += Math.abs(sx - last[0]) + Math.abs(sy - last[1]);
+        if (moved > 6) {{
+          view.x += sx - last[0]; view.y += sy - last[1];
+          userMoved = true;
+          canvas.classList.add('dragging');
+          tooltip.style.display = 'none';
+        }}
+        last = [sx, sy];
       }}
     }});
-    canvas.addEventListener('mouseleave', () => {{ tooltip.style.display = 'none'; }});
+    function lift(e) {{
+      const wasTap = pointers.size === 1 && moved <= 6 && e.type === 'pointerup';
+      pointers.delete(e.pointerId);
+      if (!pointers.size) {{ last = null; canvas.classList.remove('dragging'); }}
+      if (wasTap) {{
+        const [sx, sy] = local(e);
+        pinned = nodeAt(sx, sy);
+        showTip(pinned, sx, sy);
+      }}
+    }}
+    canvas.addEventListener('pointerup', lift);
+    canvas.addEventListener('pointercancel', lift);
+    canvas.addEventListener('pointerleave', e => {{ if (e.pointerType === 'mouse' && !pinned) tooltip.style.display = 'none'; }});
   </script>
 </body>
 </html>"""

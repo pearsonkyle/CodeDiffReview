@@ -176,7 +176,7 @@ def test_offline_renderer_reports_an_empty_graph(monkeypatch, tmp_path):
 
 
 def test_visualize_falls_back_instead_of_exiting():
-    """`cgc visualize` used to `raise SystemExit(1)` when viz/dist was absent —
+    """`cdr visualize` used to `raise SystemExit(1)` when viz/dist was absent —
     which it always is, because the wheel never shipped it."""
     source = inspect.getsource(cli_helpers.visualize_helper)
     assert "_render_offline_visualization" in source, (

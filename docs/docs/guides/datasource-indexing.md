@@ -16,13 +16,13 @@ CGC provides ingestion connectors for three primary database models:
 
 ## 2. Ingesting Schemas via CLI
 
-Use the `cgc datasource` command group to configure and ingest datasource metadata.
+Use the `cdr datasource` command group to configure and ingest datasource metadata.
 
 ### A. Ingesting MySQL Schemas
 Connect to a MySQL database to extract table metadata and column datatypes:
 
 ```bash
-cgc datasource mysql --host 127.0.0.1 --port 3306 --user app_user --password secure_pass --database main_db
+cdr datasource mysql --host 127.0.0.1 --port 3306 --user app_user --password secure_pass --database main_db
 ```
 
 This populates the active context with `DbTable` and `DbColumn` nodes, linking tables to columns via `CONTAINS` edges.
@@ -31,7 +31,7 @@ This populates the active context with `DbTable` and `DbColumn` nodes, linking t
 Connect to a Cassandra cluster to extract keyspace schemas:
 
 ```bash
-cgc datasource cassandra --host 127.0.0.1 --port 9042 --keyspace production_keyspace
+cdr datasource cassandra --host 127.0.0.1 --port 9042 --keyspace production_keyspace
 ```
 
 This populates the context with keyspace tables and columns.
@@ -40,7 +40,7 @@ This populates the context with keyspace tables and columns.
 Analyze active Redis databases to extract key schemas:
 
 ```bash
-cgc datasource redis --host 127.0.0.1 --port 6379 --db 0
+cdr datasource redis --host 127.0.0.1 --port 6379 --db 0
 ```
 
 This command runs key scans, resolves namespaces (e.g., `user:*:profile` or `session:*`), and populates `RedisKeyPattern` nodes.
@@ -49,7 +49,7 @@ This command runs key scans, resolves namespaces (e.g., `user:*:profile` or `ses
 
 ## 3. Resolving Code-to-Database Relationships
 
-After ingesting both your codebase (via `cgc index`) and your database schemas (via `cgc datasource`), CGC runs static query analysis.
+After ingesting both your codebase (via `cdr index`) and your database schemas (via `cdr datasource`), CGC runs static query analysis.
 
 It parses SQL query strings and Redis command invocations inside your code functions (e.g., `SELECT user_id FROM users` or `redis.get(f"user:{user_id}:profile")`) and resolves target nodes.
 

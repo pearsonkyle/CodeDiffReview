@@ -1,4 +1,4 @@
-"""Tests for issue #946: cgc analyze complexity <file_path> support."""
+"""Tests for issue #946: cdr analyze complexity <file_path> support."""
 
 import os
 import sys
@@ -121,37 +121,37 @@ class TestComplexityCommandRouting:
     based on the positional argument."""
 
     def test_no_args_calls_global(self, cli_env):
-        """cgc analyze complexity → find_most_complex_functions"""
+        """cdr analyze complexity → find_most_complex_functions"""
         result = runner.invoke(app, ["analyze", "complexity"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "find_most_complex_functions"
 
     def test_function_name_calls_get_complexity(self, cli_env):
-        """cgc analyze complexity my_function → get_cyclomatic_complexity"""
+        """cdr analyze complexity my_function → get_cyclomatic_complexity"""
         result = runner.invoke(app, ["analyze", "complexity", "my_function"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "get_cyclomatic_complexity"
 
     def test_file_path_with_slash_calls_file_method(self, cli_env):
-        """cgc analyze complexity src/main.py → find_most_complex_functions_in_file"""
+        """cdr analyze complexity src/main.py → find_most_complex_functions_in_file"""
         result = runner.invoke(app, ["analyze", "complexity", "src/main.py"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "find_most_complex_functions_in_file"
 
     def test_bare_filename_calls_file_method(self, cli_env):
-        """cgc analyze complexity main.py → find_most_complex_functions_in_file"""
+        """cdr analyze complexity main.py → find_most_complex_functions_in_file"""
         result = runner.invoke(app, ["analyze", "complexity", "main.py"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "find_most_complex_functions_in_file"
 
     def test_file_option_without_positional_calls_file_method(self, cli_env):
-        """cgc analyze complexity --file src/main.py → find_most_complex_functions_in_file"""
+        """cdr analyze complexity --file src/main.py → find_most_complex_functions_in_file"""
         result = runner.invoke(app, ["analyze", "complexity", "--file", "src/main.py"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "find_most_complex_functions_in_file"
 
     def test_function_name_with_file_option_calls_get_complexity(self, cli_env):
-        """cgc analyze complexity my_func -f main.py → get_cyclomatic_complexity"""
+        """cdr analyze complexity my_func -f main.py → get_cyclomatic_complexity"""
         result = runner.invoke(app, ["analyze", "complexity", "my_func", "-f", "main.py"])
         assert result.exit_code == 0, result.output
         assert cli_env.calls[0][0] == "get_cyclomatic_complexity"

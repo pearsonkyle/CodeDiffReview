@@ -5,7 +5,7 @@
 The source package, PyPI package, GitHub release object and hosted documentation
 can have different version labels. Pin an installed package/commit and record
 `tools/list`, Python, parser-pack and actual native-engine versions when
-reporting a bug. Run `cgc doctor` and retain server diagnostics. A requested
+reporting a bug. Run `cdr doctor` and retain server diagnostics. A requested
 backend name is not evidence that fallback did not occur.
 
 | Area | Acceptance needed |

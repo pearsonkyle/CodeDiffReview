@@ -26,10 +26,10 @@ A **complete pre-indexed graph bundle system** that enables:
    - ID mapping for relationship preservation
 
 2. **`src/codegraphcontext/cli/main.py`** (MODIFIED, +170 lines)
-   - `cgc bundle export` - Export graph to .cgc
-   - `cgc bundle import` - Import .cgc to database
-   - `cgc bundle load` - Load bundle (with registry support planned)
-   - Shortcuts: `cgc export` and `cgc load`
+   - `cdr bundle export` - Export graph to .cgc
+   - `cdr bundle import` - Import .cgc to database
+   - `cdr bundle load` - Load bundle (with registry support planned)
+   - Shortcuts: `cdr export` and `cdr load`
 
 ### Automation
 3. **`.github/workflows/generate-bundle-on-demand.yml`** (7.5KB, ~230 lines)
@@ -79,33 +79,33 @@ A **complete pre-indexed graph bundle system** that enables:
 ### Export
 ```bash
 # Export specific repository
-cgc bundle export numpy.cgc --repo /path/to/numpy
-cgc export numpy.cgc --repo /path/to/numpy  # Shortcut
+cdr bundle export numpy.cgc --repo /path/to/numpy
+cdr export numpy.cgc --repo /path/to/numpy  # Shortcut
 
 # Export all indexed repositories
-cgc bundle export all-repos.cgc
+cdr bundle export all-repos.cgc
 
 # Export without statistics (faster)
-cgc bundle export quick.cgc --repo /path/to/repo --no-stats
+cdr bundle export quick.cgc --repo /path/to/repo --no-stats
 ```
 
 ### Import
 ```bash
 # Import bundle (add to existing graph)
-cgc bundle import numpy.cgc
+cdr bundle import numpy.cgc
 
 # Import and clear existing data
-cgc bundle import numpy.cgc --clear
+cdr bundle import numpy.cgc --clear
 ```
 
 ### Load
 ```bash
 # Load bundle (convenience command)
-cgc load numpy.cgc
-cgc load numpy.cgc --clear
+cdr load numpy.cgc
+cdr load numpy.cgc --clear
 
 # Future: Download from registry
-cgc load numpy  # Will download numpy.cgc from registry
+cdr load numpy  # Will download numpy.cgc from registry
 ```
 
 ---
@@ -147,7 +147,7 @@ numpy.cgc (ZIP archive)
 1. Checkout CodeGraphContext
 2. Install dependencies
 3. Clone target repository (numpy, pandas, etc.)
-4. Index repository with `cgc index`
+4. Index repository with `cdr index`
 5. Export to `.cgc` bundle
 6. Generate bundle info markdown
 7. Upload as artifact
@@ -165,37 +165,37 @@ numpy.cgc (ZIP archive)
 ### 1. Instant AI Context
 ```bash
 wget https://github.com/.../numpy-1.26.4.cgc
-cgc load numpy-1.26.4.cgc
+cdr load numpy-1.26.4.cgc
 # AI can now query numpy structure instantly!
 ```
 
 ### 2. Team Onboarding
 ```bash
 # Create bundle
-cgc export company-api.cgc --repo /path/to/api
+cdr export company-api.cgc --repo /path/to/api
 
 # Share with team
 # They load instantly
-cgc load company-api.cgc
+cdr load company-api.cgc
 ```
 
 ### 3. CI/CD Analysis
 ```bash
 # Load pre-indexed dependencies
-cgc load fastapi.cgc
-cgc load sqlalchemy.cgc
+cdr load fastapi.cgc
+cdr load sqlalchemy.cgc
 
 # Analyze your code
-cgc index ./my-api
-cgc analyze deps my_api
+cdr index ./my-api
+cdr analyze deps my_api
 ```
 
 ### 4. Education
 ```bash
 # Students explore famous codebases
-cgc load django.cgc
-cgc find name authenticate
-cgc analyze chain login authenticate
+cdr load django.cgc
+cdr find name authenticate
+cdr analyze chain login authenticate
 ```
 
 ---
@@ -230,26 +230,26 @@ pip install -e .
 
 ### CLI Commands
 ```bash
-cgc bundle --help
+cdr bundle --help
 # ✅ SUCCESS: Shows bundle commands
 
-cgc export --help
+cdr export --help
 # ✅ SUCCESS: Shows export options
 
-cgc load --help
+cdr load --help
 # ✅ SUCCESS: Shows load options
 ```
 
 ### Command Structure
 ```
-cgc bundle
+cdr bundle
 ├── export   ✅ Working
 ├── import   ✅ Working
 └── load     ✅ Working
 
 Shortcuts:
-├── cgc export  ✅ Working
-└── cgc load    ✅ Working
+├── cdr export  ✅ Working
+└── cdr load    ✅ Working
 ```
 
 ---
@@ -258,7 +258,7 @@ Shortcuts:
 
 ### Phase 2: Bundle Registry (v0.3.2)
 - [ ] Central bundle registry (like npm)
-- [ ] `cgc registry search` command
+- [ ] `cdr registry search` command
 - [ ] Automatic download from registry
 - [ ] Version management
 - [ ] Bundle metadata API

@@ -16,8 +16,8 @@
       │                         │                         │
       ▼                         ▼                         ▼
   
-  git clone              cgc export              cgc load
-  cgc index              .cgc file               instant!
+  git clone              cdr export              cdr load
+  cdr index              .cgc file               instant!
 
 
 ## Export Flow
@@ -27,7 +27,7 @@
 │ Repository  │
 └──────┬──────┘
        │
-       │ cgc export
+       │ cdr export
        │
        ▼
 ┌─────────────────────────────────────────┐
@@ -62,7 +62,7 @@
 │  .cgc file  │
 └──────┬──────┘
        │
-       │ cgc load
+       │ cdr load
        │
        ▼
 ┌─────────────────────────────────────────┐
@@ -130,7 +130,7 @@
                   ▼
          ┌────────────────┐
          │  Users Download│
-         │  cgc load      │
+         │  cdr load      │
          └────────────────┘
 
 
@@ -178,15 +178,15 @@
 User Commands:
 ┌─────────────────────────────────────────────────────────────┐
 │                                                              │
-│  cgc export <output> --repo <path>                         │
+│  cdr export <output> --repo <path>                         │
 │       │                                                      │
 │       └──▶ bundle_export() ──▶ CGCBundle.export_to_bundle()│
 │                                                              │
-│  cgc load <bundle>                                          │
+│  cdr load <bundle>                                          │
 │       │                                                      │
 │       └──▶ bundle_load() ──▶ CGCBundle.import_from_bundle()│
 │                                                              │
-│  cgc bundle import <bundle> --clear                         │
+│  cdr bundle import <bundle> --clear                         │
 │       │                                                      │
 │       └──▶ bundle_import() ──▶ CGCBundle.import_from_bundle│
 │                                                              │

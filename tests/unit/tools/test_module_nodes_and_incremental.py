@@ -10,7 +10,7 @@ from codegraphcontext.tools.indexing.pipeline import build_index_summary
 
 def test_dead_code_excludes_the_module_pseudo_node():
     """`<module>` is the synthetic frame module-level calls are attributed to,
-    not a function anyone wrote. It was the *first row* of `cgc analyze
+    not a function anyone wrote. It was the *first row* of `cdr analyze
     dead-code`, i.e. the report's headline entry was an artifact."""
     source = inspect.getsource(code_finder_mod.CodeFinder.find_dead_code)
     assert "func.name <> '<module>'" in source
@@ -85,7 +85,7 @@ def test_kuzu_declares_the_heuristic_calls_table():
     was never declared in the Kùzu schema — so those edges could not be written
     and any query matching [:CALLS|HEURISTIC_CALLS] failed with
     'Binder exception: Table HEURISTIC_CALLS does not exist'. That broke
-    `cgc analyze dead-code` completely on KùzuDB, which is the Windows default
+    `cdr analyze dead-code` completely on KùzuDB, which is the Windows default
     and the universal fallback backend."""
     from codegraphcontext.core.embedded_schema import REL_TABLES
 

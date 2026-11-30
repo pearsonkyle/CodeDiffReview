@@ -32,7 +32,7 @@ FalkorDB Lite only runs on Linux/macOS and requires **Python 3.12+**.
 
 ### Neo4j Connection Refused / Auth Failures
 - **Reason**: Connection parameters in configuration do not match your running Neo4j Instance.
-- **Resolution**: Run `cgc config show` to check host bindings and credentials. Verify that the Neo4j instance is up and accepting TCP connections (e.g., using `telnet localhost 7687` or via Docker logs).
+- **Resolution**: Run `cdr config show` to check host bindings and credentials. Verify that the Neo4j instance is up and accepting TCP connections (e.g., using `telnet localhost 7687` or via Docker logs).
 
 ---
 
@@ -42,11 +42,11 @@ FalkorDB Lite only runs on Linux/macOS and requires **Python 3.12+**.
 If Claude Desktop or Cursor does not show CGC tools:
 - **Step 1: Process Check**: Test the server execution by running the launch command directly in your shell:
   ```bash
-  cgc mcp start
+  cdr mcp start
   ```
   The server should wait for input on stdin/stdout. If it immediately crashes or exits, inspect the stack trace.
-- **Step 2: Absolute Executable Paths**: IDEs often run in isolated shell contexts that do not inherit your user shell's `PATH`. Replace the `cgc` command with the absolute path in your IDE configuration files:
-  - Find the absolute path using: `which cgc` (Linux/macOS) or `where cgc` (Windows).
+- **Step 2: Absolute Executable Paths**: IDEs often run in isolated shell contexts that do not inherit your user shell's `PATH`. Replace the `cdr` command with the absolute path in your IDE configuration files:
+  - Find the absolute path using: `which cdr` (Linux/macOS) or `where cdr` (Windows).
   - Update `command` in JSON (e.g., `/home/username/.local/bin/cgc`).
 - **Step 3: Logs Inspection**: Review the server log files. MCP server logs are written to:
   `~/.codegraphcontext/logs/mcp.log`
@@ -71,9 +71,9 @@ If Claude Desktop or Cursor does not show CGC tools:
 ## 5. HTTP API Gateway
 
 ### Gateway does not respond
-- **Check**: Confirm the process is running: `cgc api start --port 8000`.
+- **Check**: Confirm the process is running: `cdr api start --port 8000`.
 - **Health probe**: `curl http://localhost:8000/health` should return `{"status":"ok"}`.
-- **Database errors on `/api/v1/status`**: Run `cgc doctor`—the gateway uses the same database configuration as the CLI.
+- **Database errors on `/api/v1/status`**: Run `cdr doctor`—the gateway uses the same database configuration as the CLI.
 
 ---
 
@@ -82,7 +82,7 @@ If Claude Desktop or Cursor does not show CGC tools:
 To execute a comprehensive diagnostic test of the active environment, run:
 
 ```bash
-cgc doctor
+cdr doctor
 ```
 
 The diagnostics engine performs the following tests:

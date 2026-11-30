@@ -64,7 +64,7 @@ def test_doctor_does_not_claim_health_when_warnings_were_printed():
 
 
 def test_report_accepts_a_repo_flag():
-    """`cgc report` had no way to target a repo; with several indexed it
+    """`cdr report` had no way to target a repo; with several indexed it
     silently picked the one with the most files."""
     result = runner.invoke(app, ["report", "--help"])
     assert result.exit_code == 0

@@ -1,4 +1,4 @@
-"""Tests for issue #1097: cgc query propagates raw database exceptions."""
+"""Tests for issue #1097: cdr query propagates raw database exceptions."""
 
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch

@@ -39,7 +39,7 @@ def add_code_to_graph(graph_builder, job_manager, loop, list_repos_func, **args)
                     f"The active backend ({backend}) is single-graph, so "
                     f"graph_name={graph_name!r} cannot be honoured. Omit it to "
                     "index into the default graph, or select a graph via the CLI "
-                    "context (`cgc context create` / `cgc index --context`)."
+                    "context (`cdr context create` / `cdr index --context`)."
                 ),
                 "unsupported_argument": "graph_name",
             }

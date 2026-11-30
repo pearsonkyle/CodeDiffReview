@@ -68,5 +68,5 @@ def explain_diff(
     if use_graph and reader is None and db_manager is not None:
         from .explain import Lane
 
-        result.lanes["impact"] = Lane("unavailable", f"{root} is not indexed; run `cgc index {root}` to see callers")
+        result.lanes["impact"] = Lane("unavailable", f"{root} is not indexed; run `cdr index {root}` to see callers")
     return result

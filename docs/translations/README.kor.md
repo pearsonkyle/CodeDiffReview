@@ -131,7 +131,7 @@
 -   **코드 인덱싱:** 코드를 분석하고 구성 요소의 지식 그래프를 구축합니다.
 -   **관계 분석:** 호출자, 피호출자, 클래스 계층 구조, 호출 체인 등을 쿼리합니다.
 -   **사전 인덱싱된 번들:** `.cgc` 번들로 유명한 저장소를 즉시 로드합니다 - 인덱싱이 필요 없습니다! ([자세히 알아보기](../docs/guides/bundles.md))
--   **실시간 파일 감시:** 디렉토리의 변경 사항을 감시하고 그래프를 실시간으로 자동 업데이트합니다 (`cgc watch`).
+-   **실시간 파일 감시:** 디렉토리의 변경 사항을 감시하고 그래프를 실시간으로 자동 업데이트합니다 (`cdr watch`).
 -   **대화형 설정:** 쉬운 설정을 위한 사용자 친화적인 명령줄 마법사.
 -   **듀얼 모드:** 개발자를 위한 독립 실행형 **CLI 도구 모음**과 AI 에이전트를 위한 **MCP 서버**로 작동합니다.
 -   **다국어 지원:** 14개 프로그래밍 언어 완벽 지원.
@@ -209,7 +209,7 @@ _프로젝트에서 CodeGraphContext를 사용하고 계시다면, PR을 생성�
 pip install codegraphcontext
 ```
 
-### 'cgc' 명령어를 찾을 수 없는 경우, 다음 한 줄 수정 스크립트를 실행하세요:
+### 'cdr' 명령어를 찾을 수 없는 경우, 다음 한 줄 수정 스크립트를 실행하세요:
 ```
 curl -sSL https://raw.githubusercontent.com/CodeGraphContext/CodeGraphContext/main/scripts/post_install_fix.sh | bash
 ```
@@ -241,9 +241,9 @@ CodeGraphContext를 AI 어시스턴트를 위한 **MCP 서버**로 사용하세�
 
 1.  **설치:** `pip install codegraphcontext`
     <details>
-    <summary>⚙️ 문제 해결: <code>cgc</code> 명령어를 찾을 수 없는 경우</summary>
+    <summary>⚙️ 문제 해결: <code>cdr</code> 명령어를 찾을 수 없는 경우</summary>
 
-    설치 후 <i>"cgc: command not found"</i> 오류가 발생하면 PATH 수정 스크립트를 실행하세요:
+    설치 후 <i>"cdr: command not found"</i> 오류가 발생하면 PATH 수정 스크립트를 실행하세요:
 
     **Linux/Mac:**
     ```bash
@@ -277,7 +277,7 @@ CodeGraphContext를 AI 어시스턴트를 위한 **MCP 서버**로 사용하세�
 
     - **KùzuDB (기본):** Windows, macOS, Linux에서 설정 없이 기본적으로 실행됩니다. `pip install kuzu`만 하면 준비 완료!
     - **FalkorDB Lite (대안):** Python 3.12+의 Unix/macOS/WSL에서 지원됩니다.
-    - **Neo4j (대안):** Neo4j를 사용하거나 서버 기반 접근 방식을 선호하는 경우: `cgc neo4j setup` 실행
+    - **Neo4j (대안):** Neo4j를 사용하거나 서버 기반 접근 방식을 선호하는 경우: `cdr neo4j setup` 실행
 
 ---
 
@@ -286,25 +286,25 @@ CodeGraphContext를 AI 어시스턴트를 위한 **MCP 서버**로 사용하세�
 **CLI 명령으로 즉시 사용 시작:**
 ```bash
 # 현재 디렉토리 인덱싱
-cgc index .
+cdr index .
 
 # 모든 인덱싱된 저장소 목록 조회
-cgc list
+cdr list
 
 # 함수를 호출하는 곳 분석
-cgc analyze callers my_function
+cdr analyze callers my_function
 
 # 복잡한 코드 찾기
-cgc analyze complexity --threshold 10
+cdr analyze complexity --threshold 10
 
 # 데드 코드 찾기
-cgc analyze dead-code
+cdr analyze dead-code
 
 # 실시간 변경 사항 감시 (선택 사항)
-cgc watch .
+cdr watch .
 
 # 모든 명령어 보기
-cgc help
+cdr help
 ```
 
 **사용 가능한 모든 명령어와 사용 시나리오는 [CLI 명령 가이드](../CLI_COMPLETE_REFERENCE.md)를 참조하세요.**
@@ -320,13 +320,13 @@ CodeGraphContext는 코드의 멋진 대화형 지식 그래프를 생성할 수
 
 ```bash
 # 함수 호출 시각화
-cgc analyze calls my_function --viz
+cdr analyze calls my_function --viz
 
 # 클래스 계층 구조 탐색
-cgc analyze tree MyClass --viz
+cdr analyze tree MyClass --viz
 
 # 검색 결과 시각화
-cgc find pattern "Auth" --viz
+cdr find pattern "Auth" --viz
 ```
 
 
@@ -338,7 +338,7 @@ cgc find pattern "Auth" --viz
 1.  **설정:** MCP 설정 마법사를 실행하여 IDE/AI 어시스턴트를 구성합니다:
 
     ```bash
-    cgc mcp setup
+    cdr mcp setup
     ```
 
     마법사가 자동으로 감지하고 구성할 수 있는 도구:
@@ -353,14 +353,14 @@ cgc find pattern "Auth" --viz
     *   Amazon Q Developer
     *   Kiro
 
-    성공적으로 구성되면 `cgc mcp setup`이 필요한 설정 파일을 생성하고 배치합니다:
+    성공적으로 구성되면 `cdr mcp setup`이 필요한 설정 파일을 생성하고 배치합니다:
     *   현재 디렉토리에 참조용 `mcp.json` 파일을 생성합니다.
     *   데이터베이스 자격 증명을 `~/.codegraphcontext/.env`에 안전하게 저장합니다.
     *   선택한 IDE/CLI의 설정 파일(예: `.claude.json` 또는 VS Code의 `settings.json`)을 업데이트합니다.
 
 2.  **시작:** MCP 서버를 실행합니다:
     ```bash
-    cgc mcp start
+    cdr mcp start
     ```
 
 3.  **사용:** 이제 AI 어시스턴트를 통해 자연어로 코드베이스와 상호작용하세요! 아래 예시를 참조하세요.
@@ -389,7 +389,7 @@ cgc find pattern "Auth" --viz
 
 ## MCP 클라이언트 설정
 
-`cgc mcp setup` 명령은 IDE/CLI를 자동으로 구성하려고 시도합니다. 자동 설정을 사용하지 않거나 도구가 지원되지 않는 경우 수동으로 구성할 수 있습니다.
+`cdr mcp setup` 명령은 IDE/CLI를 자동으로 구성하려고 시도합니다. 자동 설정을 사용하지 않거나 도구가 지원되지 않는 경우 수동으로 구성할 수 있습니다.
 
 클라이언트의 설정 파일(예: VS Code의 `settings.json` 또는 `.claude.json`)에 다음 서버 설정을 추가하세요:
 
@@ -397,7 +397,7 @@ cgc find pattern "Auth" --viz
 {
   "mcpServers": {
     "CodeGraphContext": {
-      "command": "cgc",
+      "command": "cdr",
       "args": [
         "mcp",
         "start"

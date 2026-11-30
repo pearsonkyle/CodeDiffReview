@@ -349,6 +349,13 @@ const MIN_SIDEBAR_W = 180;
 const MAX_SIDEBAR_W = 520;
 const DEFAULT_SIDEBAR_W = 300;
 
+// Layout breakpoints (CSS px). Below OVERLAY_PANELS_BELOW wide or SHORT_SCREEN_BELOW
+// tall the side panels overlay the graph; the toolbar folds into the menu whenever
+// the graph area is narrower than FULL_TOOLBAR_MIN_W.
+const OVERLAY_PANELS_BELOW = 1024;
+const SHORT_SCREEN_BELOW = 500;
+const FULL_TOOLBAR_MIN_W = 1150;
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -648,7 +655,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
 
   // Sidebar resize / collapse
   const [sidebarWidth, setSidebarWidth] = useState(DEFAULT_SIDEBAR_W);
-  const [collapsed, setCollapsed] = useState(window.innerWidth < 768);
+  const [collapsed, setCollapsed] = useState(window.innerWidth < OVERLAY_PANELS_BELOW || window.innerHeight < SHORT_SCREEN_BELOW);
   const isResizing = useRef(false);
   const resizeStartX = useRef(0);
   const resizeStartW = useRef(DEFAULT_SIDEBAR_W);
@@ -663,7 +670,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
       if (w < 1024) {
         setLegendCollapsed(true);
       }
-      if (w < 768) {
+      if (w < OVERLAY_PANELS_BELOW || window.innerHeight < SHORT_SCREEN_BELOW) {
         setCollapsed(true);
       }
     };
@@ -1533,8 +1540,12 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
     return baseColor;
   }, [focusSet, edgeColors, graphMode]);
 
-  const effectiveSidebarW = (collapsed || dimensions.width < 768) ? 0 : sidebarWidth;
-  const effectiveCodePanelW = (selectedFile === null || dimensions.width < 768) ? 0 : codePanelWidth;
+  // Below this size the side panels slide over the graph instead of squeezing it.
+  const overlayPanels = dimensions.width < OVERLAY_PANELS_BELOW || dimensions.height < SHORT_SCREEN_BELOW;
+  const effectiveSidebarW = (collapsed || overlayPanels) ? 0 : sidebarWidth;
+  const effectiveCodePanelW = (selectedFile === null || overlayPanels) ? 0 : codePanelWidth;
+  const graphAreaW = dimensions.width - effectiveSidebarW - effectiveCodePanelW;
+  const compactToolbar = graphAreaW < FULL_TOOLBAR_MIN_W;
 
   return (
     <motion.div
@@ -1546,15 +1557,15 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
     >
       <h1 className="sr-only">Code Graph Visualization Explorer</h1>
       {/* ── SIDEBAR ── */}
-      {!collapsed && dimensions.width < 768 && (
+      {!collapsed && overlayPanels && (
         <div
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[85]"
           onClick={() => setCollapsed(true)}
         />
       )}
       <div
-        className={`h-full flex-shrink-0 flex ${dimensions.width < 768 ? 'absolute left-0 top-0 z-[90]' : 'relative'}`}
-        style={{ width: collapsed ? 0 : (dimensions.width < 768 ? Math.min(sidebarWidth, dimensions.width * 0.85) : sidebarWidth), transition: isResizing.current ? 'none' : 'width 0.2s ease' }}
+        className={`h-full flex-shrink-0 flex ${overlayPanels ? 'absolute left-0 top-0 z-[90]' : 'relative'}`}
+        style={{ width: collapsed ? 0 : (overlayPanels ? Math.min(sidebarWidth, dimensions.width * 0.85) : sidebarWidth), transition: isResizing.current ? 'none' : 'width 0.2s ease' }}
       >
         <AnimatePresence>
           {!collapsed && (
@@ -1999,7 +2010,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
         </AnimatePresence>
 
         {/* ── Drag Handle ── */}
-        {!collapsed && dimensions.width >= 768 && (
+        {!collapsed && !overlayPanels && (
           <div
             onMouseDown={onDragStart}
             className="absolute right-0 top-0 h-full w-1 cursor-col-resize z-[80] group flex items-center justify-center"
@@ -2036,7 +2047,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
           </button>
 
           {/* Desktop Top Right Badges */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className={`${compactToolbar ? 'hidden' : 'flex'} items-center gap-3`}>
             {/* Export Menu Dropdown */}
             <div ref={exportMenuRef} className="relative">
               <button
@@ -2189,7 +2200,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
           {/* Mobile Hamburger Menu Toggle */}
           <button
             onClick={() => setShowMobileMenu(prev => !prev)}
-            className={`md:hidden flex items-center justify-center w-9 h-9 rounded-full border backdrop-blur-md shadow-2xl transition-all ${isDark ? 'bg-black/40 hover:bg-purple-500/20 border-white/10 text-white' : 'bg-white/80 hover:bg-white border-black/10 text-gray-700'}`}
+            className={`${compactToolbar ? 'flex' : 'hidden'} items-center justify-center w-9 h-9 rounded-full border backdrop-blur-md shadow-2xl transition-all ${isDark ? 'bg-black/40 hover:bg-purple-500/20 border-white/10 text-white' : 'bg-white/80 hover:bg-white border-black/10 text-gray-700'}`}
             title="Toggle Menu"
           >
             {showMobileMenu ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -2303,11 +2314,11 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
         </div>
 
         {/* Zoom Controls */}
-        <div className="absolute top-6 left-6 z-[60] flex flex-col gap-4">
+        <div className="absolute bottom-6 left-6 z-[60] flex flex-col-reverse gap-4">
           <div className={`flex flex-col border backdrop-blur-xl rounded-2xl overflow-hidden shadow-2xl ${isDark ? 'bg-black/60 border-white/10' : 'bg-white/80 border-black/10'}`}>
-            <button onClick={() => handleZoom(1.4)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300 border-b border-white/5' : 'hover:bg-black/5 text-gray-600 border-b border-black/5'}`}><ZoomIn className="w-5 h-5" /></button>
-            <button onClick={() => fgRef.current?.zoomToFit(600, 100)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300 border-b border-white/5' : 'hover:bg-black/5 text-gray-600 border-b border-black/5'}`}><Maximize className="w-5 h-5" /></button>
-            <button onClick={() => handleZoom(0.7)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300' : 'hover:bg-black/5 text-gray-600'}`}><ZoomOut className="w-5 h-5" /></button>
+            <button aria-label="Zoom in" title="Zoom in" onClick={() => handleZoom(1.4)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300 border-b border-white/5' : 'hover:bg-black/5 text-gray-600 border-b border-black/5'}`}><ZoomIn className="w-5 h-5" /></button>
+            <button aria-label="Fit graph" title="Fit graph" onClick={() => fgRef.current?.zoomToFit(600, 100)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300 border-b border-white/5' : 'hover:bg-black/5 text-gray-600 border-b border-black/5'}`}><Maximize className="w-5 h-5" /></button>
+            <button aria-label="Zoom out" title="Zoom out" onClick={() => handleZoom(0.7)} className={`p-3 transition-colors ${isDark ? 'hover:bg-purple-500/20 text-gray-300' : 'hover:bg-black/5 text-gray-600'}`}><ZoomOut className="w-5 h-5" /></button>
           </div>
 
           <AnimatePresence>
@@ -2463,7 +2474,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
         {!showConfig && (
           <div
             className="absolute bottom-6 z-[60] flex flex-col gap-4 pointer-events-none items-end max-w-xs md:max-w-sm"
-            style={{ right: (selectedFile && dimensions.width >= 768) ? codePanelWidth + 24 : 24 }}
+            style={{ right: (selectedFile && !overlayPanels) ? codePanelWidth + 24 : 24 }}
           >
             {/* Legend Overlay */}
             <div
@@ -2516,7 +2527,7 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
       <AnimatePresence>
         {(selectedFile || selectedNode) && (
           <>
-            {dimensions.width < 768 && (
+            {overlayPanels && (
               <div
                 className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[85]"
                 onClick={() => onFileClick(null)}
@@ -2525,14 +2536,14 @@ export default function CodeGraphViewer({ data: rawData, onClose }: { data: any,
             <motion.div
               key="code-panel"
               initial={{ width: 0, opacity: 0 }}
-              animate={{ width: dimensions.width < 768 ? Math.min(codePanelWidth, dimensions.width * 0.85) : codePanelWidth, opacity: 1 }}
+              animate={{ width: overlayPanels ? Math.min(codePanelWidth, dimensions.width * 0.85) : codePanelWidth, opacity: 1 }}
               exit={{ width: 0, opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className={`h-full flex-shrink-0 flex z-[90] shadow-2xl overflow-hidden ${dimensions.width < 768 ? 'absolute right-0 top-0' : 'relative'}`}
+              className={`h-full flex-shrink-0 flex z-[90] shadow-2xl overflow-hidden ${overlayPanels ? 'absolute right-0 top-0' : 'relative'}`}
               style={{ backgroundColor: pal.panelBg, borderLeft: `1px solid ${pal.border}` }}
             >
               {/* drag handle (left edge) */}
-              {dimensions.width >= 768 && (
+              {!overlayPanels && (
                 <div
                   onMouseDown={onCodeDragStart}
                   className="absolute left-0 top-0 h-full w-1 cursor-col-resize z-[80] group flex items-center justify-center"

@@ -1,8 +1,8 @@
 """#1317: named-context repo registration must run BEFORE the skip guard.
 
 A graph populated by a path that skipped registration (MCP tool, interrupted
-run) left config.yaml permanently desynced — every later `cgc index` hit
-"already indexed. Skipping." above the registration line, so `cgc context
+run) left config.yaml permanently desynced — every later `cdr index` hit
+"already indexed. Skipping." above the registration line, so `cdr context
 list` showed "Repos Linked: 0" forever. Hermetic: per-test HOME, embedded db.
 """
 import os

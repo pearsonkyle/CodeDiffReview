@@ -94,7 +94,7 @@ Make sure environment variables are set in Vercel dashboard before deploying.
 4. Click "Generate Bundle"
 5. Wait for completion (5-10 minutes)
 6. Download the `.cgc` file
-7. Run: `cgc load bundle.cgc`
+7. Run: `cdr load bundle.cgc`
 
 ### API Endpoints:
 

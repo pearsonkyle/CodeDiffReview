@@ -38,7 +38,7 @@ The `src/codegraphcontext/server.py` file implements the MCP server. It exposes 
 
 The `src/codegraphcontext/cli` directory contains the implementation of the command-line interface. It allows users to:
 
-*   Start the MCP server with `cgc mcp start` (and related MCP commands).
+*   Start the MCP server with `cdr mcp start` (and related MCP commands).
 *   Index new projects.
 *   Run analysis tools from the command line.
 

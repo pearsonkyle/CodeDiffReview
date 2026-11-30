@@ -10,7 +10,7 @@ Navigate to the root directory of the codebase you want to index. Run the `index
 
 ```bash
 cd /path/to/your/repository
-cgc index
+cdr index
 ```
 
 CGC scans your files, respects your `.gitignore` and `.cgcignore` configurations, runs Tree-sitter parsers to extract code elements, and links relationships.
@@ -22,7 +22,7 @@ CGC scans your files, respects your `.gitignore` and `.cgcignore` configurations
 Verify the indexed code structure by viewing database statistics:
 
 ```bash
-cgc stats
+cdr stats
 ```
 
 The command returns metrics showing:
@@ -37,19 +37,19 @@ The command returns metrics showing:
 Query the ingested graph relationships from the terminal. For example, to identify all callers of a function named `handle_request`:
 
 ```bash
-cgc analyze callers handle_request
+cdr analyze callers handle_request
 ```
 
 To see what other functions `handle_request` calls:
 
 ```bash
-cgc analyze calls handle_request
+cdr analyze calls handle_request
 ```
 
 To find a call chain/path between two functions (e.g., from `main` to `save_record`):
 
 ```bash
-cgc analyze chain main save_record
+cdr analyze chain main save_record
 ```
 
 ---
@@ -59,10 +59,10 @@ cgc analyze chain main save_record
 To keep your code graph updated as you write code, start a directory watcher in the foreground. The watcher monitors file writes and incrementally updates the graph database.
 
 ```bash
-cgc watch
+cdr watch
 ```
 
-Press **Ctrl+C in the terminal running `cgc watch`** to stop it. The separate `cgc unwatch` and `cgc watching` CLI commands are unsupported. For watchers owned by a running MCP server, use its `unwatch_directory` and `list_watched_paths` tools.
+Press **Ctrl+C in the terminal running `cdr watch`** to stop it. The separate `cdr unwatch` and `cdr watching` CLI commands are unsupported. For watchers owned by a running MCP server, use its `unwatch_directory` and `list_watched_paths` tools.
 
 ---
 

@@ -61,7 +61,7 @@ We simulate real-world usage to ensure the product solves user problems.
 *   **Code Search:** Finding functions by name, argument, or decorator.
 
 ### 2. CLI Functionality
-Every command in `cgc --help` is tested.
+Every command in `cdr --help` is tested.
 *   `index`: Argument validation, force flags.
 *   `find/analyze`: Query construction and output formatting.
 *   `mcp`: Server startup and tool exposure.

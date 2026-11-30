@@ -42,7 +42,7 @@ Below is the inventory of features currently implemented, shipped, and operation
 
 ### 1.4 Interfaces & Client Integration
 - **MCP Server**: JSON-RPC over `stdio` implementing 20 tools for tools/list and tools/call, allowing cursor/claude to interact with the database.
-- **CLI Commands**: Over 55 interactive and command-line scripts for configuration, index wizardry, health checks (`cgc doctor`), and query execution.
+- **CLI Commands**: Over 55 interactive and command-line scripts for configuration, index wizardry, health checks (`cdr doctor`), and query execution.
 - **Viz Server & Website**:
   - FastAPI server serving static visual assets locally.
   - React SPA with force-directed graphs (2D, 3D, 3D City visual structures, and Mermaid flowchart SVG exports).
@@ -118,7 +118,7 @@ Here is the week-by-week and month-by-month execution plan to address the constr
 #### Milestone 6: Bundle Schema Versioning & Validation (R12, R13)
 - **Difficulty**: Medium
 - **Knowledge Needed**: ZIP archiving, JSON schema validation, version parsing.
-- **Deliverable**: Add a version header inside the `.cgc` bundle `metadata.json` and create the `cgc bundle validate <path>` CLI command.
+- **Deliverable**: Add a version header inside the `.cgc` bundle `metadata.json` and create the `cdr bundle validate <path>` CLI command.
 - **Behavioral Improvement**: Prevents older versions of CGC from loading newer, incompatible database structures, alerting the user with clear instructions.
 
 #### Milestone 7: Build Real-World Ingestion Benchmarking Suite (R9)
@@ -130,7 +130,7 @@ Here is the week-by-week and month-by-month execution plan to address the constr
 #### Milestone 8: Establish Query Latency Profiling
 - **Difficulty**: Easy
 - **Knowledge Needed**: Python timing utilities, Cypher EXPLAIN.
-- **Deliverable**: Include Cypher query execution time metrics in debug logs and `cgc` CLI output.
+- **Deliverable**: Include Cypher query execution time metrics in debug logs and `cdr` CLI output.
 - **Behavioral Improvement**: Developers can identify slow queries and optimize database constraints/indexes accordingly.
 
 #### Milestone 9: Persistent Job Manager (L3, R6)
@@ -244,7 +244,7 @@ Here is the week-by-week and month-by-month execution plan to address the constr
 #### Milestone 25: Automated SCIP Installer Script (L14)
 - **Difficulty**: Easy
 - **Knowledge Needed**: Shell scripting, platform binaries.
-- **Deliverable**: Create `cgc index setup-scip` to download and install language-specific SCIP binaries.
+- **Deliverable**: Create `cdr index setup-scip` to download and install language-specific SCIP binaries.
 - **Behavioral Improvement**: Reduces setup friction for SCIP indexing.
 
 #### Milestone 26: AST Cognitive Complexity Calculations
@@ -322,7 +322,7 @@ Here is the week-by-week and month-by-month execution plan to address the constr
 #### Milestone 36: WebSocket & SSE MCP Transport Protocol (L1)
 - **Difficulty**: Hard
 - **Knowledge Needed**: WebSockets, Server-Sent Events, JSON-RPC.
-- **Deliverable**: Add WebSocket and SSE servers to the MCP server process (`cgc mcp start --transport ws`).
+- **Deliverable**: Add WebSocket and SSE servers to the MCP server process (`cdr mcp start --transport ws`).
 - **Behavioral Improvement**: Multiple clients and IDEs can connect to a single, shared CGC database concurrently.
 
 #### Milestone 37: Web LLM Browser Extension (Chrome & Firefox)
@@ -376,7 +376,7 @@ Here is the week-by-week and month-by-month execution plan to address the constr
 #### Milestone 44: LLM API Key Configuration CLI
 - **Difficulty**: Easy
 - **Knowledge Needed**: CLI inputs, config file management.
-- **Deliverable**: Create the `cgc config set-key` command to securely store OpenAI, Anthropic, and Gemini API keys.
+- **Deliverable**: Create the `cdr config set-key` command to securely store OpenAI, Anthropic, and Gemini API keys.
 - **Behavioral Improvement**: Provides a unified interface for cloud LLM integrations.
 
 #### Milestone 45: Local Ollama Model Integration

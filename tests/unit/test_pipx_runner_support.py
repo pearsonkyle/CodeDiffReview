@@ -2,7 +2,7 @@
 TC-01 to TC-09: pipx runner support tests for setup_wizard.py
 
 Tests that _generate_mcp_json() and kuzu setup block correctly detect
-and use cgc / pipx / python as the MCP server runner.
+and use cdr / pipx / python as the MCP server runner.
 """
 
 import json
@@ -46,8 +46,8 @@ def _run_generate_mcp_json(which_side_effect):
 
 
 # ---------------------------------------------------------------------------
-# TC-01: cgc binary is available in system PATH
-# When cgc is found via shutil.which, the MCP config should use cgc directly
+# TC-01: cdr binary is available in system PATH
+# When cdr is found via shutil.which, the MCP config should use cdr directly
 # as the command with ["mcp", "start"] args. pipx should not be involved.
 # ---------------------------------------------------------------------------
 
@@ -55,28 +55,28 @@ class TestTC01_CgcAvailable:
 
     def test_cgc_path_available_uses_cgc_command(self):
         config = _run_generate_mcp_json(
-            lambda name: "/usr/local/bin/cgc" if name == "cgc" else None
+            lambda name: "/usr/local/bin/cgc" if name in ("cdr", "cgc") else None
         )
         server = _get_server_block(config)
         assert server["command"] == "/usr/local/bin/cgc", \
-            f"Expected cgc path, got: {server['command']}"
+            f"Expected cdr path, got: {server['command']}"
         assert server["args"] == ["mcp", "start"], \
             f"Expected ['mcp', 'start'], got: {server['args']}"
 
     def test_cgc_available_does_not_use_pipx(self):
         config = _run_generate_mcp_json(
-            lambda name: "/usr/local/bin/cgc" if name == "cgc" else "/usr/bin/pipx"
+            lambda name: "/usr/local/bin/cgc" if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         server = _get_server_block(config)
         assert "pipx" not in server["command"], \
-            "pipx should NOT be used when cgc is available"
+            "pipx should NOT be used when cdr is available"
         assert server["args"] == ["mcp", "start"], \
             f"Expected ['mcp', 'start'], got: {server['args']}"
 
 
 # ---------------------------------------------------------------------------
-# TC-02: cgc is absent but pipx is available in system PATH
-# When cgc is not found but pipx is, the MCP config should use pipx run
+# TC-02: cdr is absent but pipx is available in system PATH
+# When cdr is not found but pipx is, the MCP config should use pipx run
 # so that codegraphcontext is executed from its pipx isolated environment.
 # ---------------------------------------------------------------------------
 
@@ -84,7 +84,7 @@ class TestTC02_PipxAvailable:
 
     def test_pipx_used_when_cgc_absent(self):
         def which_side(name):
-            if name == "cgc":
+            if name in ("cdr", "cgc"):
                 return None
             if name == "pipx":
                 return "/usr/bin/pipx"
@@ -99,7 +99,7 @@ class TestTC02_PipxAvailable:
 
     def test_pipx_args_contain_codegraphcontext_package(self):
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else "/usr/bin/pipx"
+            lambda name: None if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         server = _get_server_block(config)
         assert "codegraphcontext" in server["args"], \
@@ -109,8 +109,8 @@ class TestTC02_PipxAvailable:
 
 
 # ---------------------------------------------------------------------------
-# TC-03: both cgc and pipx are absent from system PATH
-# When neither cgc nor pipx is found, the MCP config should fall back to
+# TC-03: both cdr and pipx are absent from system PATH
+# When neither cdr nor pipx is found, the MCP config should fall back to
 # sys.executable (python) with -m flag to run codegraphcontext as a module.
 # ---------------------------------------------------------------------------
 
@@ -162,7 +162,7 @@ class TestTC03_PythonFallback:
 # ---------------------------------------------------------------------------
 # TC-04: kuzu setup block (configure_mcp_client) follows same runner logic
 # The kuzu/falkordb setup block at line ~405 in setup_wizard.py must detect
-# cgc, pipx, and python fallback in the same order as _generate_mcp_json().
+# cdr, pipx, and python fallback in the same order as _generate_mcp_json().
 # ---------------------------------------------------------------------------
 
 class TestTC04_KuzuSetupBlock:
@@ -254,7 +254,7 @@ class TestTC06_McpJsonFileOutput:
 
     def test_mcp_json_written_with_pipx_command(self):
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else "/usr/bin/pipx"
+            lambda name: None if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         server = _get_server_block(config)
         assert server["command"] == "/usr/bin/pipx", \
@@ -265,7 +265,7 @@ class TestTC06_McpJsonFileOutput:
 
     def test_mcp_json_structure_valid(self):
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else "/usr/bin/pipx"
+            lambda name: None if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         assert "mcpServers" in config
         assert "CodeGraphContext" in config["mcpServers"]
@@ -286,7 +286,7 @@ class TestTC07_PipxIsolatedEnvArgs:
     def test_pipx_run_keyword_present_for_isolated_env(self):
         """TC-07: 'run' keyword must be first arg so pipx uses isolated env."""
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else "/usr/bin/pipx"
+            lambda name: None if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         server = _get_server_block(config)
         assert server["args"][0] == "run", \
@@ -306,7 +306,7 @@ class TestTC08_PipxNotUsingPythonModule:
     def test_pipx_args_do_not_contain_module_flag(self):
         """TC-08: '-m' flag must NOT be in pipx args — it bypasses isolated env."""
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else "/usr/bin/pipx"
+            lambda name: None if name in ("cdr", "cgc") else "/usr/bin/pipx"
         )
         server = _get_server_block(config)
         assert "-m" not in server["args"], \
@@ -317,7 +317,7 @@ class TestTC08_PipxNotUsingPythonModule:
 
 # ---------------------------------------------------------------------------
 # TC-09: the exact pipx binary path returned by shutil.which must be used
-# as the command. Using any other binary like python or cgc would bypass
+# as the command. Using any other binary like python or cdr would bypass
 # pipx entirely and break execution for pipx-installed users.
 # ---------------------------------------------------------------------------
 
@@ -327,12 +327,12 @@ class TestTC09_PipxBinaryAsCommand:
         """TC-09: exact pipx binary path must be the command."""
         pipx_path = "/home/user/.local/bin/pipx"
         config = _run_generate_mcp_json(
-            lambda name: None if name == "cgc" else pipx_path
+            lambda name: None if name in ("cdr", "cgc") else pipx_path
         )
         server = _get_server_block(config)
         assert server["command"] == pipx_path, \
             f"command must be exact pipx binary path, got: {server['command']}"
         assert "python" not in server["command"].lower(), \
             "pipx binary path must not contain 'python'"
-        assert "cgc" not in server["command"].lower(), \
-            "pipx binary path must not contain 'cgc'"
+        assert "cdr" not in server["command"].lower(), \
+            "pipx binary path must not contain 'cdr'"

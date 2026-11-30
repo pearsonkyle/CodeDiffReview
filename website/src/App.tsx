@@ -40,7 +40,8 @@ const App: React.FC = () => {
           disableTransitionOnChange
         >
           <TooltipProvider>
-            <Analytics />
+            {/* Vercel analytics only exists on the hosted site; `cdr visualize` serves this app locally. */}
+            {!["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname) && <Analytics />}
             <Toaster />
             <Sonner />
             <Navbar />

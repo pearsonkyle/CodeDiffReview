@@ -23,14 +23,14 @@
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc index` | `[path]` `--force` `--summarize` | Index a repository. Default: current directory. Use `--force` to re-index and `--summarize` to display a summary afterward. *(Alias: `cgc i`)* |
-| `cgc list` | None | List all indexed repositories. *(Alias: `cgc ls`)* |
-| `cgc delete` | `[path]` `--all` | Delete a repository from the graph. Use `--all` to wipe everything. *(Alias: `cgc rm`)* |
-| `cgc stats` | `[path]` | Show indexing statistics for DB or specific repo. |
-| `cgc clean` | None | Remove orphaned nodes and clean up the database. |
-| `cgc add-package` | `<name> <lang>` | Manually add an external package node. |
+| `cdr index` | `[path]` `--force` `--summarize` | Index a repository. Default: current directory. Use `--force` to re-index and `--summarize` to display a summary afterward. *(Alias: `cdr i`)* |
+| `cdr list` | None | List all indexed repositories. *(Alias: `cdr ls`)* |
+| `cdr delete` | `[path]` `--all` | Delete a repository from the graph. Use `--all` to wipe everything. *(Alias: `cdr rm`)* |
+| `cdr stats` | `[path]` | Show indexing statistics for DB or specific repo. |
+| `cdr clean` | None | Remove orphaned nodes and clean up the database. |
+| `cdr add-package` | `<name> <lang>` | Manually add an external package node. |
 
-`cgc index` / `cgc update` / `cgc add-package` end with an execution summary — counts and
+`cdr index` / `cdr update` / `cdr add-package` end with an execution summary — counts and
 **Index seconds (total)** — and an **Index phase timings** table (seconds and % of total per phase
 that ran: discover, pre_scan, parse, write_nodes, write_imports, inheritance, type_links,
 decorated_by, calls_resolve, calls_write, framework_links, …; SCIP: scip_index, supplement,
@@ -43,9 +43,9 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc watch` | `[path]` | Watch directory for changes and auto-reindex. *(Alias: `cgc w`)* |
-| `cgc unwatch` | `<path>` | Stop watching a directory. |
-| `cgc watching` | None | List all watched directories. |
+| `cdr watch` | `[path]` | Watch directory for changes and auto-reindex. *(Alias: `cdr w`)* |
+| `cdr unwatch` | `<path>` | Stop watching a directory. |
+| `cdr watching` | None | List all watched directories. |
 
 ---
 
@@ -53,15 +53,15 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc analyze calls` | `<func>` `--file` | Show outgoing calls: what does this function call? |
-| `cgc analyze callers` | `<func>` `--file` | Show incoming calls: who calls this function? |
-| `cgc analyze chain` | `<start> <end>` `--depth` | Find call path between two functions. Default depth: 5. |
-| `cgc analyze deps` | `<module>` `--no-external` | Inspect dependencies (imports/importers) for a module. |
-| `cgc analyze tree` | `<class>` `--file` | Visualize class inheritance hierarchy. |
-| `cgc analyze complexity` | `[path]` `--threshold` `--limit` | List functions with high cyclomatic complexity. Default threshold: 10. |
-| `cgc analyze dead-code` | `--exclude` | Find potentially unused functions (0 callers). |
-| `cgc analyze overrides` | `<function>` | Show implementations of a function across classes. |
-| `cgc analyze variable` | `<var_name>` `--file` | Analyze variable usage and assignments. |
+| `cdr analyze calls` | `<func>` `--file` | Show outgoing calls: what does this function call? |
+| `cdr analyze callers` | `<func>` `--file` | Show incoming calls: who calls this function? |
+| `cdr analyze chain` | `<start> <end>` `--depth` | Find call path between two functions. Default depth: 5. |
+| `cdr analyze deps` | `<module>` `--no-external` | Inspect dependencies (imports/importers) for a module. |
+| `cdr analyze tree` | `<class>` `--file` | Visualize class inheritance hierarchy. |
+| `cdr analyze complexity` | `[path]` `--threshold` `--limit` | List functions with high cyclomatic complexity. Default threshold: 10. |
+| `cdr analyze dead-code` | `--exclude` | Find potentially unused functions (0 callers). |
+| `cdr analyze overrides` | `<function>` | Show implementations of a function across classes. |
+| `cdr analyze variable` | `<var_name>` `--file` | Analyze variable usage and assignments. |
 
 ---
 
@@ -69,13 +69,13 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc find name` | `<name>` `--type` `--fuzzy/--no-fuzzy` | Find code elements by name. Fuzzy matching is on by default (configurable via `FUZZY_SEARCH`). |
-| `cgc find pattern` | `<pattern>` `--case-sensitive` | Find elements using fuzzy substring matching. |
-| `cgc find type` | `<type>` `--limit` | List all nodes of a specific type (function, class, module). |
-| `cgc find variable` | `<name>` | Find variables by name across the codebase. |
-| `cgc find content` | `<text>` | Search for text content within code (docstrings, comments). |
-| `cgc find decorator` | `<name>` | Find all functions/classes with a specific decorator. |
-| `cgc find argument` | `<name-or-type>` | Find all functions that have a specific argument name or type. |
+| `cdr find name` | `<name>` `--type` `--fuzzy/--no-fuzzy` | Find code elements by name. Fuzzy matching is on by default (configurable via `FUZZY_SEARCH`). |
+| `cdr find pattern` | `<pattern>` `--case-sensitive` | Find elements using fuzzy substring matching. |
+| `cdr find type` | `<type>` `--limit` | List all nodes of a specific type (function, class, module). |
+| `cdr find variable` | `<name>` | Find variables by name across the codebase. |
+| `cdr find content` | `<text>` | Search for text content within code (docstrings, comments). |
+| `cdr find decorator` | `<name>` | Find all functions/classes with a specific decorator. |
+| `cdr find argument` | `<name-or-type>` | Find all functions that have a specific argument name or type. |
 
 ---
 
@@ -83,14 +83,14 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc mcp setup` | None | Configure IDE/MCP Client. Creates `mcp.json`. *(Alias: `cgc m`)* |
-| `cgc mcp start` | None | Start the MCP Server (used by IDEs). |
-| `cgc mcp tools` | None | List all available MCP tools. |
-| `cgc neo4j setup` | None | Configure Neo4j database connection. *(Alias: `cgc n`)* |
-| `cgc config show` | None | Display current configuration values. |
-| `cgc config set` | `<key> <value>` | Set a configuration value. |
-| `cgc config reset` | None | Reset configuration to defaults. |
-| `cgc config db` | `<backend>` | Quick switch between `kuzudb`, `ladybugdb`, `falkordb`, or `neo4j`. |
+| `cdr mcp setup` | None | Configure IDE/MCP Client. Creates `mcp.json`. *(Alias: `cdr m`)* |
+| `cdr mcp start` | None | Start the MCP Server (used by IDEs). |
+| `cdr mcp tools` | None | List all available MCP tools. |
+| `cdr neo4j setup` | None | Configure Neo4j database connection. *(Alias: `cdr n`)* |
+| `cdr config show` | None | Display current configuration values. |
+| `cdr config set` | `<key> <value>` | Set a configuration value. |
+| `cdr config reset` | None | Reset configuration to defaults. |
+| `cdr config db` | `<backend>` | Quick switch between `kuzudb`, `ladybugdb`, `falkordb`, or `neo4j`. |
 
 ---
 
@@ -98,9 +98,9 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc bundle export` | `<output.cgc>` `--repo` `--no-stats` | Export graph to portable .cgc bundle. *(Alias: `cgc export`)* |
-| `cgc bundle import` | `<bundle.cgc>` `--clear` | Import a .cgc bundle into database. |
-| `cgc bundle load` | `<name>` `--clear` | Load bundle (downloads from registry if needed). *(Alias: `cgc load`)* |
+| `cdr bundle export` | `<output.cgc>` `--repo` `--no-stats` | Export graph to portable .cgc bundle. *(Alias: `cdr export`)* |
+| `cdr bundle import` | `<bundle.cgc>` `--clear` | Import a .cgc bundle into database. |
+| `cdr bundle load` | `<name>` `--clear` | Load bundle (downloads from registry if needed). *(Alias: `cdr load`)* |
 
 ---
 
@@ -108,10 +108,10 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc registry list` | `--verbose` `-v` `--unique` `-u` | List all available bundles in the registry. Use `--unique` to show only most recent version per package. |
-| `cgc registry search` | `<query>` | Search for bundles by name/repo/description. |
-| `cgc registry download` | `<name>` `--output` `-o` `--load` `-l` | Download bundle from registry. |
-| `cgc registry request` | `<github-url>` `--wait` | Request on-demand bundle generation. |
+| `cdr registry list` | `--verbose` `-v` `--unique` `-u` | List all available bundles in the registry. Use `--unique` to show only most recent version per package. |
+| `cdr registry search` | `<query>` | Search for bundles by name/repo/description. |
+| `cdr registry download` | `<name>` `--output` `-o` `--load` `-l` | Download bundle from registry. |
+| `cdr registry request` | `<github-url>` `--wait` | Request on-demand bundle generation. |
 
 ---
 
@@ -119,12 +119,12 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 
 | Command | Arguments | Description |
 |---------|-----------|-------------|
-| `cgc doctor` | None | Run system diagnostics (DB, dependencies, permissions). |
-| `cgc visualize` | `--repo` `--host` `--port` `--context` | Launch the local interactive graph UI server. *(Alias: `cgc v`)* |
-| `cgc query` | `<query>` | Execute raw Cypher query against DB. |
-| `cgc help` | None | Show main help message with all commands. |
-| `cgc version` | None | Show application version. |
-| `cgc start` | None | **Deprecated**. Use `cgc mcp start` instead. |
+| `cdr doctor` | None | Run system diagnostics (DB, dependencies, permissions). |
+| `cdr visualize` | `--repo` `--host` `--port` `--context` | Launch the local interactive graph UI server. *(Alias: `cdr v`)* |
+| `cdr query` | `<query>` | Execute raw Cypher query against DB. |
+| `cdr help` | None | Show main help message with all commands. |
+| `cdr version` | None | Show application version. |
+| `cdr start` | None | **Deprecated**. Use `cdr mcp start` instead. |
 
 ---
 
@@ -147,15 +147,15 @@ Quick aliases for common commands:
 
 | Shortcut | Full Command | Description |
 |----------|--------------|-------------|
-| `cgc m` | `cgc mcp setup` | MCP client setup |
-| `cgc n` | `cgc neo4j setup` | Neo4j database setup |
-| `cgc i` | `cgc index` | Index repository |
-| `cgc ls` | `cgc list` | List repositories |
-| `cgc rm` | `cgc delete` | Delete repository |
-| `cgc v` | `cgc visualize` | Visualize graph |
-| `cgc w` | `cgc watch` | Watch directory |
-| `cgc export` | `cgc bundle export` | Export bundle |
-| `cgc load` | `cgc bundle load` | Load bundle |
+| `cdr m` | `cdr mcp setup` | MCP client setup |
+| `cdr n` | `cdr neo4j setup` | Neo4j database setup |
+| `cdr i` | `cdr index` | Index repository |
+| `cdr ls` | `cdr list` | List repositories |
+| `cdr rm` | `cdr delete` | Delete repository |
+| `cdr v` | `cdr visualize` | Visualize graph |
+| `cdr w` | `cdr watch` | Watch directory |
+| `cdr export` | `cdr bundle export` | Export bundle |
+| `cdr load` | `cdr bundle load` | Load bundle |
 
 ---
 
@@ -163,33 +163,33 @@ Quick aliases for common commands:
 
 ### Basic Workflow
 ```bash
-cgc index .                          # Index current directory
-cgc list                             # List indexed repos
-cgc find name MyFunction             # Find a function
-cgc analyze callers MyFunction       # See who calls it
+cdr index .                          # Index current directory
+cdr list                             # List indexed repos
+cdr find name MyFunction             # Find a function
+cdr analyze callers MyFunction       # See who calls it
 ```
 
 ### Bundle Workflow
 ```bash
-cgc bundle export my-project.cgc --repo .  # Export graph
-cgc registry list                          # Browse bundles
-cgc load flask                             # Download & load
-cgc registry search web                    # Search bundles
+cdr bundle export my-project.cgc --repo .  # Export graph
+cdr registry list                          # Browse bundles
+cdr load flask                             # Download & load
+cdr registry search web                    # Search bundles
 ```
 
 ### Advanced Analysis
 ```bash
-cgc analyze complexity --threshold 15      # Find complex code
-cgc analyze chain start end --depth 10     # Find call path
-cgc analyze tree MyClass --visual          # Visualize in browser
+cdr analyze complexity --threshold 15      # Find complex code
+cdr analyze chain start end --depth 10     # Find call path
+cdr analyze tree MyClass --visual          # Visualize in browser
 ```
 
 ### Configuration
 ```bash
-cgc config show                      # View config
-cgc config set DEFAULT_DATABASE neo4j  # Switch to Neo4j
-cgc config db falkordb               # Quick switch to FalkorDB
-cgc doctor                           # Check system health
+cdr config show                      # View config
+cdr config set DEFAULT_DATABASE neo4j  # Switch to Neo4j
+cdr config db falkordb               # Quick switch to FalkorDB
+cdr doctor                           # Check system health
 ```
 
 ---
@@ -214,10 +214,10 @@ cgc doctor                           # Check system health
 **All commands documented!** ✅
 
 **Newly Added Commands:**
-- `cgc analyze overrides` - Show method overrides
-- `cgc analyze variable` - Analyze variable usage
-- `cgc find variable` - Find variables by name
-- `cgc find content` - Search text in code
-- `cgc find decorator` - Find by decorator
-- `cgc find argument` - Find by argument name or type
-- Hidden: `cgc cypher` (deprecated, use `cgc query`)
+- `cdr analyze overrides` - Show method overrides
+- `cdr analyze variable` - Analyze variable usage
+- `cdr find variable` - Find variables by name
+- `cdr find content` - Search text in code
+- `cdr find decorator` - Find by decorator
+- `cdr find argument` - Find by argument name or type
+- Hidden: `cdr cypher` (deprecated, use `cdr query`)

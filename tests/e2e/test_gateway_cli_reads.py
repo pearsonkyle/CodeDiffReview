@@ -35,7 +35,7 @@ with patch.object(pathlib.Path, 'home', return_value=pathlib.Path(os.environ['CG
         manager.close_driver()
     else:
         from codegraphcontext.cli.main import app
-        sys.argv = ['cgc'] + sys.argv[1:]
+        sys.argv = ['cdr'] + sys.argv[1:]
         app()
 """
 

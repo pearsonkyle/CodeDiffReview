@@ -270,7 +270,7 @@ def _run_scip_phases(
                     check_cancelled(e)
                     # One unwritable file must not abort the run, and it must
                     # still be accounted for — otherwise the graph stays short of
-                    # the discovery census and `cgc index` reports "only N of M
+                    # the discovery census and `cdr index` reports "only N of M
                     # files indexed. Continuing." on every run, forever (#1673).
                     warning_logger(f"SCIP file write failed for {abs_path_str}: {e}; recording minimal node")
                     try:
@@ -325,7 +325,7 @@ def _run_scip_phases(
                     # every discovered file.
                     #
                     # Skipping them here left the SCIP path short by exactly the
-                    # number of non-code files, so `cgc index` compared a graph
+                    # number of non-code files, so `cdr index` compared a graph
                     # count against the discovery count and reported "only N of M
                     # files indexed. Continuing." on every run, forever.
                     try:
@@ -428,7 +428,7 @@ def _run_scip_phases(
             writer.write_scip_call_edges(files_data, name_from_symbol)
 
         # CLI-facing summary — the SCIP path never populated one, so
-        # `cgc index` finished silently with no file/function/class report
+        # `cdr index` finished silently with no file/function/class report
         # at all (#1673).
         if index_summary is not None or job_id:
             from collections import Counter

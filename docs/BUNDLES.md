@@ -10,20 +10,20 @@ CodeGraphContext Bundles (`.cgc` files) are **portable, pre-indexed graph snapsh
 
 **Export** (package your indexed code):
 ```bash
-cgc bundle export my-project.cgc --repo /path/to/project
+cdr bundle export my-project.cgc --repo /path/to/project
 ```
 
 **Import** (load a bundle):
 ```bash
-cgc bundle import my-project.cgc
+cdr bundle import my-project.cgc
 ```
 
 **Registry** (access pre-indexed bundles):
 ```bash
-cgc registry search flask    # Search for available packages
-cgc bundle load flask         # Download and load
-cgc registry list             # View all available
-cgc registry request <url>    # Request on-demand builds
+cdr registry search flask    # Search for available packages
+cdr bundle load flask         # Download and load
+cdr registry list             # View all available
+cdr registry request <url>    # Request on-demand builds
 ```
 
 ### Key Benefits

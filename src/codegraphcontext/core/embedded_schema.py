@@ -86,7 +86,7 @@ REL_TABLES = [
     # Kùzu those edges could not be written and every query matching
     # [:CALLS|HEURISTIC_CALLS] failed outright with
     # "Binder exception: Table HEURISTIC_CALLS does not exist" —
-    # which broke `cgc analyze dead-code` completely on this backend.
+    # which broke `cdr analyze dead-code` completely on this backend.
     ("HEURISTIC_CALLS", """
         FROM Function TO Function, FROM Function TO Class, FROM Function TO Interface, FROM Function TO Trait,
         FROM Function TO Struct, FROM Function TO Enum, FROM Function TO Record, FROM Function TO `Union`,

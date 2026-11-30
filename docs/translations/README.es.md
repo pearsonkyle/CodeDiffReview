@@ -47,7 +47,7 @@
 - **Indexación de Código:** Analiza el código y construye un grafo de conocimiento de sus componentes.
 - **Análisis de Relaciones:** Consulta llamadores (callers), llamados (callees), jerarquías de clases, cadenas de llamadas y más.
 - **Bundles Pre-indexados:** Carga repositorios famosos al instante con bundles `.cgc` - ¡sin necesidad de indexar!
-- **Observación de Archivos en Vivo:** Observa directorios en busca de cambios y actualiza automáticamente el grafo en tiempo real (`cgc watch`).
+- **Observación de Archivos en Vivo:** Observa directorios en busca de cambios y actualiza automáticamente el grafo en tiempo real (`cdr watch`).
 - **Modo Dual:** Funciona como un **toolkit CLI** independiente para desarrolladores y como un **servidor MCP** para agentes de IA.
 - **Soporte Multi-lenguaje:** Soporte completo para 23 lenguajes de programación.
 - **Backend de Base de Datos Flexible:** LadybugDB, FalkorDB Lite, KuzuDB, FalkorDB Remote o Neo4j.
@@ -79,7 +79,7 @@ Cada parser extrae funciones, clases, métodos, parámetros, relaciones de heren
 
 ```bash
 docker pull codegraphcontext/codegraphcontext:latest
-docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cgc index .
+docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cdr index .
 ```
 
 ## 🤝 Contribuir

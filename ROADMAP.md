@@ -40,7 +40,7 @@ This section catalogs discovered code paths, architectural design details, hidde
 * **`watcher.py` & `cgcignore.py`**: File-system watching and exclusion rules. **Gap**: `.cgcignore` does not support git wildcard extensions like `**` properly, parsing them as standard regex wildcards and skipping nested mono-repo folders.
 
 ### 4. CLI Tooling & Setup Wizards (`src/codegraphcontext/cli/`)
-* **`main.py`**: Typer CLI (2386 lines). **Gap**: Swallows exceptions on incorrect cypher syntax in `cgc query`, outputting generic errors instead of raw DB tracebacks.
+* **`main.py`**: Typer CLI (2386 lines). **Gap**: Swallows exceptions on incorrect cypher syntax in `cdr query`, outputting generic errors instead of raw DB tracebacks.
 * **`config_manager.py`**: **Gap**: Reads `.env` files recursively by climbing the directory tree without bounds (security risk in shared server environments).
 * **`cli_helpers.py`**: Includes `CGCDiskCache` for AST tokens. **Gap**: Disk cache lacks an automatic eviction policy, growing unbounded over time.
 * **`registry_commands.py`**: **Gap**: Fuzzy Name Resolver downloads the most recent timestamped bundle if a commit hash isn't specified, which can be inaccurate. On-demand requests only output instructions rather than calling webhooks directly.
@@ -104,7 +104,7 @@ This section catalogs discovered code paths, architectural design details, hidde
 
 ### 🖥️ Category 4: Interfaces (MCP Server, CLI, API)
 * **MCP Server**: 21 tools over stdio, Context discovery, LLM system prompts.
-* **CLI**: 55+ Typer commands, Config manager (YAML/Contexts), Setup wizards (Cursor, Claude, VS Code, etc.), Registry commands, `cgc doctor`.
+* **CLI**: 55+ Typer commands, Config manager (YAML/Contexts), Setup wizards (Cursor, Claude, VS Code, etc.), Registry commands, `cdr doctor`.
 * **API**: FastAPI REST API, Viz Server (React SPA host).
 
 ### 🌐 Category 5: Website & Visualization
@@ -171,11 +171,11 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Deliverable**: Define error codes (`CGC_INDEX_NOT_FOUND`, `CGC_DB_CONNECTION_LOST`, `CGC_QUERY_FAILED`, etc.) in `error_codes.py`. All handlers return structured errors.
 - **📈**: AI assistants understand *why* a tool call failed and can suggest recovery actions.
 
-#### M7 — Bundle Schema Versioning & `cgc bundle validate`
+#### M7 — Bundle Schema Versioning & `cdr bundle validate`
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: ZIP archiving, JSON schema, semver
-- **Deliverable**: Add `schema_version` to `.cgc` bundle `metadata.json`. Create `cgc bundle validate <path>` CLI command.
+- **Deliverable**: Add `schema_version` to `.cgc` bundle `metadata.json`. Create `cdr bundle validate <path>` CLI command.
 - **📈**: Prevents older CGC from loading incompatible bundles. Users get clear upgrade instructions.
 
 #### M8 — Real-World Ingestion Benchmark Suite
@@ -189,7 +189,7 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 Testers
 - **Difficulty**: 🟢 Easy
 - **Knowledge**: Python timing, Cypher `EXPLAIN`/`PROFILE`
-- **Deliverable**: Add timing to all CodeFinder queries. Output in `--verbose` CLI mode and debug logs. Add `cgc analyze benchmark` command.
+- **Deliverable**: Add timing to all CodeFinder queries. Output in `--verbose` CLI mode and debug logs. Add `cdr analyze benchmark` command.
 - **📈**: Developers identify slow queries instantly. Database index gaps become visible.
 
 #### M10 — Persistent Job Manager (SQLite-backed)
@@ -300,14 +300,14 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟢 Easy
 - **Knowledge**: CLI UX, file counting
-- **Deliverable**: `cgc index estimate <path>` — shows file count, estimated nodes/edges, projected DB size, estimated time.
+- **Deliverable**: `cdr index estimate <path>` — shows file count, estimated nodes/edges, projected DB size, estimated time.
 - **📈**: Users can budget disk space and time before committing to large indexing jobs.
 
 #### M24 — Automated SCIP Installer Script
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟢 Easy
 - **Knowledge**: Shell scripting, platform binary downloads
-- **Deliverable**: `cgc index setup-scip` — downloads and installs language-specific SCIP binaries.
+- **Deliverable**: `cdr index setup-scip` — downloads and installs language-specific SCIP binaries.
 - **📈**: SCIP adoption friction drops dramatically. One command instead of manual binary hunting.
 - **Fixes**: B11
 
@@ -327,14 +327,14 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **📈**: Call graph precision improves by 20-30%. Fewer false connections.
 - **Fixes**: B10 (partial)
 
-#### M27 — `cgc analyze hotspots` Command
+#### M27 — `cdr analyze hotspots` Command
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: Graph analytics, git churn analysis
 - **Deliverable**: New CLI command combining cyclomatic complexity + call frequency + git churn to identify code hotspots.
 - **📈**: Developers immediately see where tech debt is accumulating.
 
-#### M28 — `cgc analyze architecture-violations` Command
+#### M28 — `cdr analyze architecture-violations` Command
 - **Team**: 🔴 WebDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: Layer boundary definitions, Cypher path queries
@@ -604,7 +604,7 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 AdminArchs
 - **Difficulty**: 🔴 Hard
 - **Knowledge**: WebSockets, Server-Sent Events, JSON-RPC 2.0
-- **Deliverable**: Add `cgc mcp start --transport ws` and `--transport sse`. Multiple clients connect to a single shared CGC database.
+- **Deliverable**: Add `cdr mcp start --transport ws` and `--transport sse`. Multiple clients connect to a single shared CGC database.
 - **📈**: Multiple IDEs, browser tabs, and AI assistants share one CGC instance concurrently.
 - **Fixes**: B1
 
@@ -647,14 +647,14 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟢 Easy
 - **Knowledge**: Web security, CORS headers
-- **Deliverable**: `cgc config set allowed-origins` — strict origin validation for WebSocket/REST connections.
+- **Deliverable**: `cdr config set allowed-origins` — strict origin validation for WebSocket/REST connections.
 - **📈**: Local database ports protected from unauthorized web requests.
 
 #### M71 — Multi-Client Connection Dashboard
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: WebSocket session management, React
-- **Deliverable**: `cgc mcp status` command and website dashboard showing: connected clients, active queries, resource usage.
+- **Deliverable**: `cdr mcp status` command and website dashboard showing: connected clients, active queries, resource usage.
 - **📈**: Server admins see who's connected and what's happening.
 
 #### M72 — Website: Collaborative Annotations & Playbooks
@@ -727,14 +727,14 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 AIDevs
 - **Difficulty**: 🟢 Easy
 - **Knowledge**: CLI inputs, secure config storage
-- **Deliverable**: `cgc config set-key openai <key>` / `anthropic` / `google` / `mistral`. Keys stored encrypted in `~/.codegraphcontext/.env`.
+- **Deliverable**: `cdr config set-key openai <key>` / `anthropic` / `google` / `mistral`. Keys stored encrypted in `~/.codegraphcontext/.env`.
 - **📈**: Unified interface for all cloud LLM integrations.
 
 #### M82 — Local Ollama Model Integration
 - **Team**: 🔴 AIDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: Ollama HTTP API, local LLM inference
-- **Deliverable**: `cgc config set-llm ollama --model qwen2.5-coder`. Adapter for Ollama HTTP API. Auto-detect running Ollama instance.
+- **Deliverable**: `cdr config set-llm ollama --model qwen2.5-coder`. Adapter for Ollama HTTP API. Auto-detect running Ollama instance.
 - **📈**: Fully offline, private code analysis and summarization. No data leaves the machine.
 
 #### M83 — AI-Guided Semantic Function Summarizer
@@ -751,18 +751,18 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Deliverable**: Generate embeddings of code summaries. Store in graph DB vector index. Hybrid search: keyword + semantic + structural.
 - **📈**: Natural language queries return structurally AND semantically relevant results.
 
-#### M85 — `cgc ask` — Natural Language Query Interface
+#### M85 — `cdr ask` — Natural Language Query Interface
 - **Team**: 🔴 AIDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: LLM prompt engineering, RAG pipeline
-- **Deliverable**: `cgc ask "How does the authentication flow work?"` → LLM queries the graph, retrieves relevant nodes, generates a coherent answer with file/line references.
+- **Deliverable**: `cdr ask "How does the authentication flow work?"` → LLM queries the graph, retrieves relevant nodes, generates a coherent answer with file/line references.
 - **📈**: Non-technical stakeholders can query the codebase in plain English.
 
 #### M86 — AI-Driven Architectural Insights
 - **Team**: 🔴 AIDevs
 - **Difficulty**: 🔴 Hard
 - **Knowledge**: Graph analytics, LLM analysis, design patterns
-- **Deliverable**: `cgc analyze ai-insights` — LLM analyzes graph structure to identify: circular dependencies, architectural drift, hotspots, god classes.
+- **Deliverable**: `cdr analyze ai-insights` — LLM analyzes graph structure to identify: circular dependencies, architectural drift, hotspots, god classes.
 - **📈**: Automated architecture review. Design pattern violations detected.
 
 #### M87 — Data-Flow Analysis (Variable → Parameter Tracking)
@@ -772,11 +772,11 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Deliverable**: New `FLOWS_INTO` relationship: "Variable X flows into Function Y's parameter Z". Beyond structural call graph.
 - **📈**: True logic-flow graph. Security-relevant: track user input through the system.
 
-#### M88 — `cgc serve` — Unified Server Mode
+#### M88 — `cdr serve` — Unified Server Mode
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🟡 Medium
 - **Knowledge**: Process management, port allocation
-- **Deliverable**: Single command to start MCP (stdio) + REST API + Viz Server + WebSocket. `cgc serve --port 8080`.
+- **Deliverable**: Single command to start MCP (stdio) + REST API + Viz Server + WebSocket. `cdr serve --port 8080`.
 - **📈**: One command to start everything. Simplifies deployment.
 
 #### M89 — Docker Compose v2: Complete Stack
@@ -811,7 +811,7 @@ This section catalogs discovered code paths, architectural design details, hidde
 - **Team**: 🔴 PythonDevs
 - **Difficulty**: 🔴 Hard
 - **Knowledge**: Plugin systems, entry points, dynamic loading
-- **Deliverable**: `cgc plugin install my-parser` — users can write custom language parsers as Python packages that CGC discovers via entry points.
+- **Deliverable**: `cdr plugin install my-parser` — users can write custom language parsers as Python packages that CGC discovers via entry points.
 - **📈**: Community can extend CGC to new languages without forking.
 
 #### M94 — Blog: "Building a PR Code Graph Reviewer"
@@ -952,5 +952,5 @@ graph TD
 
 ### 📈 Key Findings & Suggestions for Docs Optimizations
 1.  **Consolidate Redundancies**: Combine root `/docs/BUNDLES.md` and `/docs/docs/guides/bundles.md` to avoid overlap.
-2.  **Add Visual Sequence Diagrams to CLI Guides**: Map multi-process commands like `cgc watch` inside `/docs/docs/reference/cli.md`.
+2.  **Add Visual Sequence Diagrams to CLI Guides**: Map multi-process commands like `cdr watch` inside `/docs/docs/reference/cli.md`.
 3.  **Establish Version Locking**: Lock KuzuDB/FalkorDB driver versions explicitly in the config guides to prevent dependency mismatches.

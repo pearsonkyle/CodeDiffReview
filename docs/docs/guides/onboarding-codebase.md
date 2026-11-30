@@ -28,7 +28,7 @@ CodeGraphContext/
 
 This directory houses the engine execution layers:
 
-- **`cli/`**: Contains the Typer-based command-line definition files. Subcommands like `cgc index`, `cgc watch`, and `cgc analyze` map their arguments here.
+- **`cli/`**: Contains the Typer-based command-line definition files. Subcommands like `cdr index`, `cdr watch`, and `cdr analyze` map their arguments here.
 - **`core/`**: Houses the database abstraction layers. Database files like `database_kuzu.py`, `database_ladybug.py`, `database_falkor.py`, and `database_neo4j.py` inherit from a unified database driver interface class.
 - **`tools/languages/`**: Standardizes language parsing classes. Contains Tree-sitter tag query files (e.g., `queries/python/tags.scm`) and logic to parse classes, functions, and inheritances.
 - **`tools/handlers/`**: Implements individual handler logics for each Model Context Protocol (MCP) tool. The main server file (`server.py`) delegates incoming JSON-RPC calls to these specialized handler modules.
@@ -40,7 +40,7 @@ This directory houses the engine execution layers:
 A self-contained React project that runs the graphical visualization console.
 
 - **`src/components/CodeGraphViewer.tsx`**: Uses `react-force-graph` to render nodes and relationships in a 2D/3D interface.
-- **`api/`**: Connection layers to retrieve graph data from the FastAPI backend served by the `cgc api start` process.
+- **`api/`**: Connection layers to retrieve graph data from the FastAPI backend served by the `cdr api start` process.
 
 ### 3. Verification Test Suite (`tests/`)
 

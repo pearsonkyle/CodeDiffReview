@@ -1,7 +1,7 @@
 // Record the README demo GIFs from freshly built reports.
 //
-//   cgc explain-diff f157cfb9 -f html -o /tmp/diff.html
-//   cgc map -r src -o /tmp/map.html
+//   cdr explain-diff f157cfb9 -f html -o /tmp/diff.html
+//   cdr map -r src -o /tmp/map.html
 //   node scripts/visuals/readme_gifs.js /tmp/diff.html /tmp/map.html [images] [file-to-select]
 //
 // Needs Node with `playwright` and ffmpeg on PATH. Each scene is recorded as a

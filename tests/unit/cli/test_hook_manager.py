@@ -42,7 +42,7 @@ def test_install_hooks_writes_managed_hooks_and_merge_driver(tmp_path):
         hook = repo / ".git" / "hooks" / hook_name
         text = hook.read_text(encoding="utf-8")
         assert "CGC_MANAGED_HOOK" in text
-        assert "cgc update" in text
+        assert "cdr update" in text
         assert os.access(hook, os.X_OK)
 
     assert (repo / ".gitattributes").read_text(encoding="utf-8").strip() == GITATTRIBUTES_ENTRY
@@ -52,7 +52,7 @@ def test_install_hooks_writes_managed_hooks_and_merge_driver(tmp_path):
         text=True,
         stdout=subprocess.PIPE,
     ).stdout.strip()
-    assert driver == "cgc bundle merge %O %A %B"
+    assert driver == "cdr bundle merge %O %A %B"
 
 
 def test_install_hooks_refuses_unmanaged_existing_hook_without_force(tmp_path):

@@ -1,6 +1,6 @@
-"""Hermetic end-to-end .cgcignore tests through the real `cgc` CLI (#1422).
+"""Hermetic end-to-end .cgcignore tests through the real `cdr` CLI (#1422).
 
-Moved out of tests/unit: each case spawns several `cgc` subprocesses against a
+Moved out of tests/unit: each case spawns several `cdr` subprocesses against a
 per-test embedded database (fresh HOME per test), which is integration-suite
 work. The old version shared one /tmp/cgc_test/_home database across every
 test and every run, gated the cases on a live Neo4j (so they were permanently
@@ -161,12 +161,12 @@ def extract_file_names(output):
 
 @pytest.fixture(autouse=True)
 def clean_before_integration_test(request):
-    """Prepare DB only for integration-style cases that require live cgc DB access."""
+    """Prepare DB only for integration-style cases that require live cdr DB access."""
     name = request.node.name
     match = re.match(r"test_tc(\d+)_", name)
     case_id = int(match.group(1)) if match else 0
 
-    # TC-12+ are integration tests that execute live `cgc` commands.
+    # TC-12+ are integration tests that execute live `cdr` commands.
     if case_id < 12:
         yield
         return

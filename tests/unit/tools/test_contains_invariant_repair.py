@@ -6,7 +6,7 @@ workers are still writing can end up empty but operational. Every Cypher
 predicate routed through that index then silently matches zero rows, which
 made the per-file `MATCH (f:File) MATCH (n:Function {...occurrence_index...})
 MERGE (f)-[:CONTAINS]->(n)` linking pass write nothing — while node creation
-itself succeeded. `cgc stats <repo>` reported 0 functions/classes because the
+itself succeeded. `cdr stats <repo>` reported 0 functions/classes because the
 scoped counters traverse Repository-[:CONTAINS*]->Function.
 
 The fix adds GraphWriter.repair_missing_contains_links(repo_path): after

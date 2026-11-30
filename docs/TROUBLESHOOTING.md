@@ -5,8 +5,8 @@ the deeper discussion.
 
 ## Indexing
 
-### `cgc index .` says "already indexed … Skipping" — how do I re-index?
-Use `cgc index . --force`. The skip guard compares the graph's file count
+### `cdr index .` says "already indexed … Skipping" — how do I re-index?
+Use `cdr index . --force`. The skip guard compares the graph's file count
 against what discovery expects; a complete graph is skipped to save time.
 
 ### It keeps saying "only N of M files indexed. Continuing." on every run
@@ -21,7 +21,7 @@ summary table entirely. Upgrade; the execution summary now prints for both
 pipelines.
 
 ### Index summary: where the time goes
-The **Index phase timings** table after `cgc index` / `cgc update` splits the run into its phases
+The **Index phase timings** table after `cdr index` / `cdr update` splits the run into its phases
 (seconds and % of the total), so a slow index points at its phase: `parse` (CPU, concurrent),
 `write_nodes` / `write_imports` (per-file graph writes; IMPORTS edges on their own), `calls_resolve`
 / `calls_write`, `inheritance`, the framework passes and, when enabled, the resolution passes. MCP
@@ -48,7 +48,7 @@ reach an unrelated class whose path contained `models`; and a builtin base
 (`Exception`) a same-named class of the repository. The base now resolves through
 the file's imports — to the module's file, following package re-exports,
 module-level re-imports and `*` imports — or stays external when the module is
-not in the repository. Re-index (`cgc index . --force`) to move the INHERITS /
+not in the repository. Re-index (`cdr index . --force`) to move the INHERITS /
 METACLASS edges of an older graph.
 
 A base is deliberately an `ExternalClass` (never a guess) when the repository
@@ -65,7 +65,7 @@ ignored by default (some projects keep real scripts there) — add it to your
 ## Databases
 
 ### MyBatis operations are parsed but READS/WRITES edges are missing
-Re-index the repository with `cgc index . --force` after upgrading. XML mapper
+Re-index the repository with `cdr index . --force` after upgrading. XML mapper
 namespaces now resolve to unique Java declarations in the indexed repository,
 and the writer matches each method by its source path rather than relying on
 `class_context`. Related ORM table writes use the schema's `fqn` primary key.
@@ -74,13 +74,13 @@ module if several modules declare the same fully qualified mapper name.
 
 ### "Could not set lock on file" when running CLI commands
 Another CGC process (a Gateway, an MCP server, a watcher) already has the
-embedded database open — KùzuDB/LadybugDB are single-process. `cgc list` and
-`cgc stats` can automatically read through a matching local gateway on macOS
+embedded database open — KùzuDB/LadybugDB are single-process. `cdr list` and
+`cdr stats` can automatically read through a matching local gateway on macOS
 and Linux; see [gateway read discovery](INTEGRATION_GUIDE.md#local-cli-reads-while-the-gateway-owns-an-embedded-database)
 for supported startup modes and matching context/key configuration. Other
 commands still require the running process's interface, or stopping it first
 (#1683). This is not a
-configuration problem; `cgc doctor` won't help.
+configuration problem; `cdr doctor` won't help.
 
 ### LadybugDB: "Buffer manager exception: unable to allocate memory" (or a crash)
 The buffer pool is too small for the workload — ladybug 0.20.x needs more
@@ -88,7 +88,7 @@ pool than 0.19.x for the same graph. Raise `CGC_EMBEDDED_BUFFER_POOL_MB`
 (2048 is a good floor); the unset default adapts to available memory.
 
 ### Which backend am I actually using?
-`cgc config show` prints the resolved backend and its source. FalkorDB is
+`cdr config show` prints the resolved backend and its source. FalkorDB is
 the default where its native library loads; environments where it cannot
 load fall back to KùzuDB — the startup line names the backend in use.
 
@@ -99,10 +99,10 @@ backend-specific.
 
 ## Named contexts
 
-### `cgc context list` shows "Repos Linked: 0" but queries work
+### `cdr context list` shows "Repos Linked: 0" but queries work
 Fixed in 0.6.10 (#1317): repo registration used to be skipped when the graph
 was already populated, permanently desyncing `config.yaml`. On current
-versions, simply run `cgc index . --context <name>` once — even if it
+versions, simply run `cdr index . --context <name>` once — even if it
 skips, the repo is registered.
 
 ## MCP / tools
@@ -136,8 +136,8 @@ rewrite, and an unparseable file is left untouched.
 
 ### Failing the build on complexity
 ```
-cgc index .
-cgc analyze complexity --threshold 10 --format json --fail-on-violations
+cdr index .
+cdr analyze complexity --threshold 10 --format json --fail-on-violations
 ```
 Exit code 1 when any function exceeds the threshold; stdout carries only the
 JSON document. Full recipe: `docs/CI_INTEGRATION.md`.
@@ -147,10 +147,10 @@ JSON document. Full recipe: `docs/CI_INTEGRATION.md`.
 Ladybug 0.19 can reuse a narrow integer binding for a later list-of-struct
 parameter. CGC prepares multi-row numeric bindings afresh so source line numbers
 and graph identities retain their original values. If an older index contains
-wrapped or negative line numbers, rebuild it with `cgc index --force` after
+wrapped or negative line numbers, rebuild it with `cdr index --force` after
 upgrading; repairing containment edges alone cannot recover corrupted identities.
 
-Open an issue with: your `cgc --version`, the backend line from startup, the
+Open an issue with: your `cdr --version`, the backend line from startup, the
 exact command, and the full output. The Discord invite in the README is the
 fastest route for questions that aren't bugs.
 

@@ -1,6 +1,6 @@
 """#1673: the SCIP pipeline must converge with the discovery census.
 
-A user with a mixed C#/other repo saw `cgc index .` report
+A user with a mixed C#/other repo saw `cdr index .` report
 "repository '.' has only 32 of 46 files indexed. Continuing." on EVERY run,
 forever, and the run finished with no summary at all. Root causes: files
 whose supplemental Tree-sitter parse errored (or whose write raised) got no

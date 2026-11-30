@@ -15,12 +15,12 @@ KUZU_AVAILABLE = importlib.util.find_spec("kuzu") is not None
 class TestUserJourneys:
     """
     End-to-End User Journeys.
-    These tests invoke the 'cgc' command line tool as a subprocess, 
+    These tests invoke the 'cdr' command line tool as a subprocess, 
     simulating a real user interacting with the installed tool.
     """
 
     def run_cgc(self, args, cwd=None, db_path=None, env=None):
-        """Helper to run cgc cli."""
+        """Helper to run cdr cli."""
         cmd = [sys.executable, "-m", "codegraphcontext.cli.main"]
         if db_path:
             cmd += ["--path", str(db_path)]
@@ -36,9 +36,9 @@ class TestUserJourneys:
         """
         Scenario:
         1. User initializes a new folder (conceptually, or we just index an existing one)
-        2. User runs 'cgc index' on verify basic project.
-        3. User runs 'cgc list' to verify it's there.
-        4. User runs 'cgc find function foo' to verify indexing worked.
+        2. User runs 'cdr index' on verify basic project.
+        3. User runs 'cdr list' to verify it's there.
+        4. User runs 'cdr find function foo' to verify indexing worked.
         """
         
         # 1. Copy sample project to temp dir to avoid polluting global state
@@ -58,7 +58,7 @@ class TestUserJourneys:
         
         # 4. Find function
         # This relies on the indexer actually working and writing to DB
-        # Correct command: cgc find name foo --type function
+        # Correct command: cdr find name foo --type function
         result = self.run_cgc(["--db", "kuzudb", "find", "name", "foo", "--type", "function"], db_path=db_path)
         assert result.returncode == 0
         # If the sample project has 'foo', we assert it's found

@@ -134,7 +134,7 @@ def list_bundles(verbose: bool = False, unique: bool = False):
         console.print("[dim]Showing only most recent version per package. Use without --unique to see all versions.[/dim]")
     else:
         console.print("[dim]Use --unique to show only one version per package[/dim]")
-    console.print("[dim]Use 'cgc registry download <name>' to download a bundle[/dim]")
+    console.print("[dim]Use 'cdr registry download <name>' to download a bundle[/dim]")
 
 
 def search_bundles(query: str):
@@ -171,7 +171,7 @@ def search_bundles(query: str):
     
     if not matching_bundles:
         console.print(f"[yellow]No bundles found matching '{query}'[/yellow]")
-        console.print("[dim]Try a different search term or use 'cgc registry list' to see all bundles[/dim]")
+        console.print("[dim]Try a different search term or use 'cdr registry list' to see all bundles[/dim]")
         raise typer.Exit(code=1)
     
     # Create table
@@ -261,7 +261,7 @@ def download_bundle(name: str, output_dir: Optional[str] = None, auto_load: bool
             for suggestion in suggestions[:5]:  # Show top 5
                 console.print(f"  • {suggestion}")
         
-        console.print("\n[dim]Use 'cgc registry list' to see all available bundles[/dim]")
+        console.print("\n[dim]Use 'cdr registry list' to see all available bundles[/dim]")
         raise typer.Exit(code=1)
     
     # Get download URL
@@ -336,7 +336,7 @@ def download_bundle(name: str, output_dir: Optional[str] = None, auto_load: bool
         if auto_load:
             return str(output_path)
         else:
-            console.print(f"[dim]Load with: cgc load {output_path}[/dim]")
+            console.print(f"[dim]Load with: cdr load {output_path}[/dim]")
     
     except requests.exceptions.RequestException as e:
         console.print(f"[bold red]Download failed: {e}[/bold red]")
@@ -376,11 +376,11 @@ def request_bundle(repo_url: str, wait: bool = False):
     console.print(f"   Enter: {repo_url}\n")
     
     console.print("[dim]Bundle generation typically takes 5-10 minutes.[/dim]")
-    console.print("[dim]Use 'cgc registry list' to check when it's available.[/dim]")
+    console.print("[dim]Use 'cdr registry list' to check when it's available.[/dim]")
     
     if wait:
         console.print("\n[yellow]Note: Automatic waiting not yet implemented.[/yellow]")
-        console.print("[dim]Please check back in 5-10 minutes and use 'cgc registry download <name>'[/dim]")
+        console.print("[dim]Please check back in 5-10 minutes and use 'cdr registry download <name>'[/dim]")
 
 
 def load_bundle_command(bundle_name: str, clear_existing: bool = False):

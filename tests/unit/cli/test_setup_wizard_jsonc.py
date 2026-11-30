@@ -54,7 +54,7 @@ def test_real_settings_file_survives_a_round_trip():
     assert settings["workbench.colorTheme"] == "Default Dark+"
     assert settings["files.exclude"] == {"**/.git": True}
 
-    settings.setdefault("mcpServers", {})["cgc"] = {"command": "cgc"}
+    settings.setdefault("mcpServers", {})["cdr"] = {"command": "cdr"}
     assert settings["editor.tabSize"] == 2
 
 

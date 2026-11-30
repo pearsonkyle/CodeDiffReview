@@ -21,10 +21,10 @@ To enable detailed logging for debugging, use the CLI config command:
 
 ```bash
 # Enable general application logs
-cgc config set ENABLE_APP_LOGS DEBUG
+cdr config set ENABLE_APP_LOGS DEBUG
 
 # Enable low-level debug logs to a file (~/mcp_debug.log by default)
-cgc config set DEBUG_LOGS true
+cdr config set DEBUG_LOGS true
 ```
 
 You can also set these via environment variables: `ENABLE_APP_LOGS=DEBUG` or `DEBUG_LOGS=true`.

@@ -130,7 +130,7 @@ DEFAULT_CONFIG = {
     "ENABLE_VECTOR_RESOLVE": "false",
     "CGC_EMBEDDING_MODEL": "local",
     "CGC_EMBEDDING_BATCH_SIZE": "256",
-    # Default fuzzy matching behavior for `cgc find name` (overridable per-command with --fuzzy/--no-fuzzy)
+    # Default fuzzy matching behavior for `cdr find name` (overridable per-command with --fuzzy/--no-fuzzy)
     "FUZZY_SEARCH": "true",
     "REDACT_SECRETS": "false",
     # Default LLM model names used for graph queries when no value is explicitly configured
@@ -182,7 +182,7 @@ CONFIG_DESCRIPTIONS = {
     "TOOL_QUERY_TIMEOUTS": (
         "JSON object mapping tool names to the time ceiling, in seconds, of each read query the tool "
         "runs (Neo4j/Nornic only; the database aborts a statement that runs longer and the tool returns a "
-        "timeout error). Names are MCP tool names, plus export_diagram for `cgc export`. Resolution: the "
+        "timeout error). Names are MCP tool names, plus export_diagram for `cdr export`. Resolution: the "
         "tool's own entry, else its built-in ceiling (300 s for find_dead_code, generate_report, "
         "get_repository_stats, export_diagram and execute_cypher_query), else \"default\", else 120 s. "
         "0 disables the ceiling. Example: {\"default\": 60, \"find_dead_code\": 600}."
@@ -193,8 +193,8 @@ CONFIG_DESCRIPTIONS = {
         "When enabled, methods called on an interface or abstract class are re-pointed to the correct concrete "
         "implementation based on the class hierarchy, reducing tier-7 fallback edges. "
         "WHEN TO ENABLE: any Java/Kotlin/C# codebase that uses inheritance or interface-based DI (e.g. Spring, OSGi). "
-        "PREREQUISITES: run 'cgc index' first so INHERITS edges exist in the graph. No extra tools needed. "
-        "COST: adds ~1-5 min per 50K functions at the end of each 'cgc index' run. Safe to toggle on/off — only adds new edges, never removes existing ones."
+        "PREREQUISITES: run 'cdr index' first so INHERITS edges exist in the graph. No extra tools needed. "
+        "COST: adds ~1-5 min per 50K functions at the end of each 'cdr index' run. Safe to toggle on/off — only adds new edges, never removes existing ones."
     ),
     "ENABLE_VECTOR_RESOLVE": (
         "[Phase 4 + Phase 5 tiebreaker] Generate semantic embeddings for all Function nodes and use vector "
@@ -221,7 +221,7 @@ CONFIG_DESCRIPTIONS = {
         "Larger values are faster but use more RAM. Default: 256. Reduce to 64 if you hit memory errors."
     ),
     "FUZZY_SEARCH": (
-        "Enable fuzzy matching by default for `cgc find name` (true|false). "
+        "Enable fuzzy matching by default for `cdr find name` (true|false). "
         "Per-invocation overrides are available via --fuzzy / --no-fuzzy."
     ),
     "REDACT_SECRETS": (
@@ -701,7 +701,7 @@ def set_config_value(key: str, value: str) -> bool:
     """Set a configuration value. Returns True if successful.
 
     The special key ``mode`` is delegated to :func:`set_context_mode` so
-    that ``cgc config set mode named`` works as expected.
+    that ``cdr config set mode named`` works as expected.
     """
     if key.lower() == "mode":
         return set_context_mode(value.lower())
@@ -767,10 +767,10 @@ def _print_welcome_banner() -> None:
     console.print("CGC organises your code graphs using [bold]contexts[/bold]:")
     console.print("  [cyan]global[/cyan]    - One shared graph for all projects (default)")
     console.print("  [cyan]per-repo[/cyan]  - Each repo gets its own .codegraphcontext/ folder")
-    console.print("  [cyan]named[/cyan]     - Create named workspaces (e.g. cgc index . --context MyProject)")
+    console.print("  [cyan]named[/cyan]     - Create named workspaces (e.g. cdr index . --context MyProject)")
     console.print()
-    console.print("Switch modes anytime:  [dim]cgc context mode <global|per-repo|named>[/dim]")
-    console.print("Or:                    [dim]cgc config set mode <global|per-repo|named>[/dim]")
+    console.print("Switch modes anytime:  [dim]cdr context mode <global|per-repo|named>[/dim]")
+    console.print("Or:                    [dim]cdr config set mode <global|per-repo|named>[/dim]")
     console.print()
 
 
@@ -1074,7 +1074,7 @@ def resolve_context(
         if ctx is None:
             raise ContextNotFoundError(
                 f"Context '{cli_context}' is not registered. "
-                f"Create it with: cgc context create {cli_context}"
+                f"Create it with: cdr context create {cli_context}"
             )
         return ResolvedContext(
             mode="named",
@@ -1245,13 +1245,13 @@ def register_repo_in_context(context_name: str, repo_path: str, auto_create: boo
 
     When *auto_create* is True the context is silently created with default
     settings if it does not yet exist, matching the UX of
-    ``cgc index ./frontend --context ProjectAB`` "just working".
+    ``cdr index ./frontend --context ProjectAB`` "just working".
     """
     cfg = load_context_config()
     ctx = cfg.contexts.get(context_name)
     if ctx is None:
         if not auto_create:
-            console.print(f"[red]Context '{context_name}' not found. Create it first with 'cgc context create {context_name}'.[/red]")
+            console.print(f"[red]Context '{context_name}' not found. Create it first with 'cdr context create {context_name}'.[/red]")
             return False
         create_context(context_name)
         cfg = load_context_config()

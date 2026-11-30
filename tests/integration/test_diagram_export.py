@@ -1,4 +1,4 @@
-"""#1287: cgc diagram exports Mermaid/DOT on a clean stdout. Hermetic."""
+"""#1287: cdr diagram exports Mermaid/DOT on a clean stdout. Hermetic."""
 import os
 import shlex
 import subprocess

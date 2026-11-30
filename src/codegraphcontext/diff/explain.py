@@ -216,7 +216,7 @@ class DiffExplainer:
 
         impacts: dict[tuple[str, str], SymbolImpact] = {}
         if self.reader is None:
-            lanes["impact"] = Lane("unavailable", "no indexed graph; run `cgc index` to see callers")
+            lanes["impact"] = Lane("unavailable", "no indexed graph; run `cdr index` to see callers")
         else:
             try:
                 impacts = analyze_impact(symbols, self.reader, depth=depth)

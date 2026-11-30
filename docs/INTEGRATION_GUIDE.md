@@ -7,15 +7,15 @@ The new **CGC Gateway** (HTTP API) allows you to use CodeGraphContext as a set o
 Run the following command in your terminal:
 
 ```bash
-cgc api start --port 8000
+cdr api start --port 8000
 ```
 
 This starts a FastAPI server at `http://localhost:8000`. You can verify it's running by visiting `http://localhost:8000/docs` in your browser.
 
 ### Local CLI reads while the gateway owns an embedded database
 
-On macOS and Linux, `cgc list`, `cgc stats`, and `cgc stats <repository-path>`
-automatically use a matching local gateway started with `cgc api start`. This
+On macOS and Linux, `cdr list`, `cdr stats`, and `cdr stats <repository-path>`
+automatically use a matching local gateway started with `cdr api start`. This
 allows reads while that gateway owns a LadybugDB or KùzuDB database. The CLI
 prints `Reading through local CGC Gateway...` and retains the ordinary tables,
 overall extended-type counts, scoped DISTINCT counts, and empty/missing-repository
@@ -48,7 +48,7 @@ published only after successful initialization. Failed switches leave no usable
 old record. Shutdown removes only the current instance's record; a crashed
 gateway's leftover record can be rejected without opening its database first.
 
-Automatic discovery currently requires a regular `cgc api start` process, a
+Automatic discovery currently requires a regular `cdr api start` process, a
 fixed nonzero port, and a loopback or wildcard bind. Wildcard binds map to the
 matching loopback address. Windows, `--reload`, direct `uvicorn` launches,
 non-loopback-specific binds, and other database backends keep their existing

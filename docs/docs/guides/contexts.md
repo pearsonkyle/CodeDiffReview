@@ -28,7 +28,7 @@ Below is the standard directory structure under global and local scopes:
 
 ## Context Resolution Precedence
 
-When executing a CLI command (e.g., `cgc index`) or starting an MCP session, CGC resolves the target database location in this priority order:
+When executing a CLI command (e.g., `cdr index`) or starting an MCP session, CGC resolves the target database location in this priority order:
 
 1. **Context Override Flag**: If `--context <name>` or `-c <name>` is provided, CGC routes all writes and queries to the specified named context.
 2. **Local Repository Scope**: If the current directory contains a `.codegraphcontext/` folder, CGC operates in per-repo mode.
@@ -45,23 +45,23 @@ In Global Mode, all indexed repositories populate a single shared database.
 
 ```bash
 # Verify active mode settings
-cgc context list
+cdr context list
 
 # Set mode to global
-cgc context mode global
+cdr context mode global
 ```
 
 When indexing multiple repositories, their nodes are ingested into the same graph structure, which enables cross-project relationship tracing:
 
 ```bash
 cd ~/projects/service-api
-cgc index .
+cdr index .
 
 cd ~/projects/service-gateway
-cgc index .
+cdr index .
 
 # List all ingested repositories
-cgc list
+cdr list
 ```
 
 ---
@@ -71,14 +71,14 @@ cgc list
 In Per-Repo Mode, each repository maintains its own local `.codegraphcontext/` directory (similar to how Git uses `.git/`).
 
 ```bash
-cgc context mode per-repo
+cdr context mode per-repo
 ```
 
 When indexing inside a project, a local database folder is created within the repository root:
 
 ```bash
 cd ~/projects/service-api
-cgc index .
+cdr index .
 # Creates: ~/projects/service-api/.codegraphcontext/db/kuzudb/
 ```
 
@@ -94,24 +94,24 @@ Named contexts act as logical workspaces. You can assign a specific name (e.g., 
 
 ```bash
 # Switch to named context mode
-cgc context mode named
+cdr context mode named
 
 # Create a named context
-cgc context create ProjectA
+cdr context create ProjectA
 
 # Index codebases into the named context
-cgc index ~/projects/api --context ProjectA
-cgc index ~/projects/web --context ProjectA
+cdr index ~/projects/api --context ProjectA
+cdr index ~/projects/web --context ProjectA
 ```
 
 Setting a default context name eliminates the need to pass the `--context` flag:
 
 ```bash
-cgc context default ProjectA
+cdr context default ProjectA
 
 # Future commands use the default named context
-cgc list
-cgc stats
+cdr list
+cdr stats
 ```
 
 ---
@@ -121,20 +121,20 @@ cgc stats
 ### Create a Named Context
 Create a context and optionally specify its target database driver and storage path:
 ```bash
-cgc context create mobile-app --database kuzudb   # Or use shorthand aliases: --db, -db, -d
-cgc context create mobile-app --db-path /mnt/fast/cgc
+cdr context create mobile-app --database kuzudb   # Or use shorthand aliases: --db, -db, -d
+cdr context create mobile-app --db-path /mnt/fast/cgc
 ```
 
 ### List Contexts
 Displays active modes, registered contexts, database backend configurations, and associated repository directories:
 ```bash
-cgc context list
+cdr context list
 ```
 
 ### Delete a Context
 Deletes the named context from the active registry:
 ```bash
-cgc context delete mobile-app
+cdr context delete mobile-app
 ```
 *Note: Deleting a context removes its registration from `config.yaml`. The underlying database files on disk are preserved to prevent data loss. You can delete the files manually if needed.*
 

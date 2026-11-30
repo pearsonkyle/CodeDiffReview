@@ -1,8 +1,8 @@
 # CLI Command Reference
 
-The `cgc` command-line interface is the entry point for indexing code, running graph queries, managing contexts, and administering database backends.
+The `cdr` command-line interface is the entry point for indexing code, running graph queries, managing contexts, and administering database backends.
 
-Run `cgc --help` or `cgc help` for the live command tree on your installed version.
+Run `cdr --help` or `cdr help` for the live command tree on your installed version.
 
 ---
 
@@ -19,7 +19,7 @@ These flags apply to most subcommands:
 | `--version` | `-v` | Print package version and exit. |
 | `--help` | `-h` | Show help and exit. |
 
-Use `cgc version` (or `cgc --version`) to print your installed package version. This may differ from the documentation source version shown in the header.
+Use `cdr version` (or `cdr --version`) to print your installed package version. This may differ from the documentation source version shown in the header.
 
 ---
 
@@ -27,20 +27,20 @@ Use `cgc version` (or `cgc --version`) to print your installed package version. 
 
 The `clean`, `delete`, and `rm` commands are disabled by default because they remove data. Before using them, enable `ALLOW_DB_DELETION` as described in [Destructive Operation Safety](config.md#destructive-operation-safety).
 
-Run `cgc delete` (or `cgc rm`) in an interactive terminal to search the indexed repository names and paths, select one, and confirm its deletion. Escape, Ctrl-C, or EOF cancels without deleting. Selection uses the stored graph path, so moved or missing repositories can still be removed. Scripts must supply an explicit path or `--all`; `--yes` without a path does not select a target. Existing explicit-path and `--all` confirmations are unchanged.
+Run `cdr delete` (or `cdr rm`) in an interactive terminal to search the indexed repository names and paths, select one, and confirm its deletion. Escape, Ctrl-C, or EOF cancels without deleting. Selection uses the stored graph path, so moved or missing repositories can still be removed. Scripts must supply an explicit path or `--all`; `--yes` without a path does not select a target. Existing explicit-path and `--all` confirmations are unchanged.
 
 | Command | Usage | Notes |
 | :--- | :--- | :--- |
-| **`index`** | `cgc index [PATH] [--force] [--summarize]` | Shortcut: `cgc i`. Incremental by default; `--force` rebuilds from scratch; `--summarize` displays a summary after indexing. |
-| **`clean`** | `cgc clean` | Purges orphaned nodes and dangling relationships. |
-| **`stats`** | `cgc stats` | Repository and node counts for the active context. |
-| **`delete`** | `cgc delete [repo_path]` | Shortcut: `cgc rm`. Removes one indexed repository; omit the path in a terminal to select by name and full indexed path. |
-| **`list`** | `cgc list` | Shortcut: `cgc ls`. Lists indexed repositories. |
-| **`add-package`** | `cgc add-package <name> <language>` | Indexes an installed third-party package as a dependency graph. |
+| **`index`** | `cdr index [PATH] [--force] [--summarize]` | Shortcut: `cdr i`. Incremental by default; `--force` rebuilds from scratch; `--summarize` displays a summary after indexing. |
+| **`clean`** | `cdr clean` | Purges orphaned nodes and dangling relationships. |
+| **`stats`** | `cdr stats` | Repository and node counts for the active context. |
+| **`delete`** | `cdr delete [repo_path]` | Shortcut: `cdr rm`. Removes one indexed repository; omit the path in a terminal to select by name and full indexed path. |
+| **`list`** | `cdr list` | Shortcut: `cdr ls`. Lists indexed repositories. |
+| **`add-package`** | `cdr add-package <name> <language>` | Indexes an installed third-party package as a dependency graph. |
 
 #### Index summary
 
-A full index (`cgc index`, `cgc update`, `cgc add-package`) ends with the **CGC Index Execution
+A full index (`cdr index`, `cdr update`, `cdr add-package`) ends with the **CGC Index Execution
 Summary** (files, function / class nodes, CALLS edges, **Index seconds (total)**) followed by an
 **Index phase timings** table: one row per phase that ran, in pipeline order, with its seconds and
 share of the total — `discover`, `pre_scan`, `parse` (concurrent wall time), `write_nodes`,
@@ -60,7 +60,7 @@ in a later release.
 ## Search (`find`)
 
 ```bash
-cgc find <subcommand> [args] [options]
+cdr find <subcommand> [args] [options]
 ```
 
 | Subcommand | Description |
@@ -78,7 +78,7 @@ cgc find <subcommand> [args] [options]
 ## Analysis (`analyze`)
 
 ```bash
-cgc analyze <subcommand> [args] [options]
+cdr analyze <subcommand> [args] [options]
 ```
 
 | Subcommand | Description |
@@ -102,24 +102,24 @@ cgc analyze <subcommand> [args] [options]
 Execute a read-only Cypher query.
 
 ```bash
-cgc query "MATCH (f:Function) RETURN f.name LIMIT 10"
-cgc query "MATCH (n)-[r]->(m) RETURN n,r,m LIMIT 50" --visual
+cdr query "MATCH (f:Function) RETURN f.name LIMIT 10"
+cdr query "MATCH (n)-[r]->(m) RETURN n,r,m LIMIT 50" --visual
 ```
 
-`cgc cypher` still works as a hidden alias but prints a deprecation warning—prefer `cgc query`.
+`cdr cypher` still works as a hidden alias but prints a deprecation warning—prefer `cdr query`.
 
 #### `report`
 Generate `CGC_REPORT.md` with god-node, complexity, and coupling metrics.
 
 ```bash
-cgc report [--java]
+cdr report [--java]
 ```
 
 #### `visualize`
-Launch the React force-directed graph UI (shortcut: `cgc v`).
+Launch the React force-directed graph UI (shortcut: `cdr v`).
 
 ```bash
-cgc visualize [--repo <path>] [--port 8000]
+cdr visualize [--repo <path>] [--port 8000]
 ```
 
 ---
@@ -129,11 +129,11 @@ cgc visualize [--repo <path>] [--port 8000]
 Manage isolation modes and named workspaces. See [Configuration Contexts](../guides/contexts.md).
 
 ```bash
-cgc context list
-cgc context mode <global|per-repo|named>
-cgc context create <name> [--database kuzudb] [--db-path /path]
-cgc context delete <name>
-cgc context default <name>
+cdr context list
+cdr context mode <global|per-repo|named>
+cdr context create <name> [--database kuzudb] [--db-path /path]
+cdr context delete <name>
+cdr context default <name>
 ```
 
 ---
@@ -141,10 +141,10 @@ cgc context default <name>
 ## Configuration (`config`)
 
 ```bash
-cgc config show
-cgc config set <KEY> <VALUE>
-cgc config db <backend>
-cgc config reset
+cdr config show
+cdr config set <KEY> <VALUE>
+cdr config db <backend>
+cdr config reset
 ```
 
 Valid backends: `kuzudb`, `ladybugdb`, `falkordb`, `falkordb-remote`, `neo4j`, `nornic`. See [Configuration Reference](config.md).
@@ -154,11 +154,11 @@ Valid backends: `kuzudb`, `ladybugdb`, `falkordb`, `falkordb-remote`, `neo4j`, `
 ## MCP & Neo4j Setup
 
 ```bash
-cgc mcp setup          # Interactive IDE wizard (shortcut: cgc m)
-cgc mcp start          # Start stdio MCP server
-cgc mcp tools          # List registered MCP tools
+cdr mcp setup          # Interactive IDE wizard (shortcut: cdr m)
+cdr mcp start          # Start stdio MCP server
+cdr mcp tools          # List registered MCP tools
 
-cgc neo4j setup        # Neo4j connection wizard (shortcut: cgc n)
+cdr neo4j setup        # Neo4j connection wizard (shortcut: cdr n)
 ```
 
 ---
@@ -166,13 +166,13 @@ cgc neo4j setup        # Neo4j connection wizard (shortcut: cgc n)
 ## Portable Bundles (`bundle`)
 
 ```bash
-cgc bundle export <output.cgc> [--repo PATH] [--no-stats] [--context NAME]
-cgc bundle import <file.cgc> [--clear] [--yes|-y] [--context NAME]
-cgc bundle load <name> [--clear] [--yes|-y]
+cdr bundle export <output.cgc> [--repo PATH] [--no-stats] [--context NAME]
+cdr bundle import <file.cgc> [--clear] [--yes|-y] [--context NAME]
+cdr bundle load <name> [--clear] [--yes|-y]
 
 # Shortcuts
-cgc export my-project.cgc --repo /path/to/project
-cgc load numpy
+cdr export my-project.cgc --repo /path/to/project
+cdr load numpy
 ```
 
 Use `--yes` / `-y` with `--clear` to skip the destructive-import confirmation (required in CI/non-interactive shells).
@@ -181,10 +181,10 @@ Use `--yes` / `-y` with `--clear` to skip the destructive-import confirmation (r
 Browse and download pre-indexed bundles.
 
 ```bash
-cgc registry list [--verbose] [--unique]
-cgc registry search <query>
-cgc registry download <name> [--output DIR] [--load]
-cgc registry request <github_url>
+cdr registry list [--verbose] [--unique]
+cdr registry search <query>
+cdr registry download <name> [--output DIR] [--load]
+cdr registry request <github_url>
 ```
 
 ---
@@ -192,11 +192,11 @@ cgc registry request <github_url>
 ## Real-Time Watchers
 
 ```bash
-cgc watch [PATH]          # Shortcut: cgc w
+cdr watch [PATH]          # Shortcut: cdr w
 # Press Ctrl+C in this terminal to stop.
 ```
 
-`cgc watch` runs in the foreground. `cgc unwatch` and `cgc watching` cannot reach another process's watcher and currently exit with an unsupported-operation error. For MCP-owned watchers, use `unwatch_directory` and `list_watched_paths` on the same running server.
+`cdr watch` runs in the foreground. `cdr unwatch` and `cdr watching` cannot reach another process's watcher and currently exit with an unsupported-operation error. For MCP-owned watchers, use `unwatch_directory` and `list_watched_paths` on the same running server.
 
 With `--sync-on-start`, watchers reconcile the graph with the filesystem (add missing files, remove deleted paths) before monitoring changes. This is off by default.
 
@@ -207,9 +207,9 @@ With `--sync-on-start`, watchers reconcile the graph with the filesystem (add mi
 Keep the graph in sync on commit:
 
 ```bash
-cgc hook install [PATH] [--force]
-cgc hook uninstall [PATH]
-cgc hook status [PATH]
+cdr hook install [PATH] [--force]
+cdr hook uninstall [PATH]
+cdr hook status [PATH]
 ```
 
 ---
@@ -217,7 +217,7 @@ cgc hook status [PATH]
 ## HTTP API Gateway (`api`)
 
 ```bash
-cgc api start [--host 0.0.0.0] [--port 8000] [--reload]
+cdr api start [--host 0.0.0.0] [--port 8000] [--reload]
 ```
 
 Exposes REST endpoints under `/api/v1` and a liveness probe at `GET /health`. See [HTTP API Reference](api.md).
@@ -227,9 +227,9 @@ Exposes REST endpoints under `/api/v1` and a liveness probe at `GET /health`. Se
 ## External Datasources (`datasource`)
 
 ```bash
-cgc datasource mysql
-cgc datasource cassandra
-cgc datasource redis
+cdr datasource mysql
+cdr datasource cassandra
+cdr datasource redis
 ```
 
 ---
@@ -237,7 +237,7 @@ cgc datasource redis
 ## SCIP Setup
 
 ```bash
-cgc setup-scip
+cdr setup-scip
 ```
 
 Installs or verifies external SCIP indexers when `SCIP_INDEXER=true`. C/C++ require `compile_commands.json`; see the README SCIP section.
@@ -247,7 +247,7 @@ Installs or verifies external SCIP indexers when `SCIP_INDEXER=true`. C/C++ requ
 ## System Diagnostics
 
 ```bash
-cgc doctor
+cdr doctor
 ```
 
 Checks configuration, database connectivity, Tree-sitter parsers, dependencies, and file permissions.
@@ -258,12 +258,12 @@ Checks configuration, database connectivity, Tree-sitter parsers, dependencies, 
 
 | Shortcut | Full command |
 | :--- | :--- |
-| `cgc i` | `cgc index` |
-| `cgc ls` | `cgc list` |
-| `cgc rm` | `cgc delete` |
-| `cgc v` | `cgc visualize` |
-| `cgc w` | `cgc watch` |
-| `cgc m` | `cgc mcp` |
-| `cgc n` | `cgc neo4j` |
-| `cgc export` | `cgc bundle export` |
-| `cgc load` | `cgc bundle load` |
+| `cdr i` | `cdr index` |
+| `cdr ls` | `cdr list` |
+| `cdr rm` | `cdr delete` |
+| `cdr v` | `cdr visualize` |
+| `cdr w` | `cdr watch` |
+| `cdr m` | `cdr mcp` |
+| `cdr n` | `cdr neo4j` |
+| `cdr export` | `cdr bundle export` |
+| `cdr load` | `cdr bundle load` |

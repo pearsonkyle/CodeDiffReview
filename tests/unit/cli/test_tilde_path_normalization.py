@@ -41,7 +41,7 @@ def test_configure_mcp_client_writes_expanded_paths(tmp_path, monkeypatch):
 
     monkeypatch.setattr(config_manager, "load_config", lambda: fake_config)
     monkeypatch.setattr(setup_wizard, "_configure_ide", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(setup_wizard.shutil, "which", lambda name: "/usr/local/bin/cgc" if name == "cgc" else None)
+    monkeypatch.setattr(setup_wizard.shutil, "which", lambda name: "/usr/local/bin/cgc" if name == "cdr" else None)
 
     setup_wizard.configure_mcp_client()
 

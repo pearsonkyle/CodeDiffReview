@@ -59,9 +59,9 @@ Need to add better error handling in `_generate_stats()` and test with FalkorDB 
 - All dependencies resolved
 
 ### ✅ CLI Commands
-- `cgc bundle --help` - Working
-- `cgc export --help` - Working
-- `cgc load --help` - Working
+- `cdr bundle --help` - Working
+- `cdr export --help` - Working
+- `cdr load --help` - Working
 
 ### ⏳ Export Functionality
 - Command runs but fails with Node iteration error
@@ -75,27 +75,27 @@ Need to add better error handling in `_generate_stats()` and test with FalkorDB 
 1. **Start FalkorDB**:
    ```bash
    # Make sure FalkorDB Lite is running
-   cgc doctor  # Check database status
+   cdr doctor  # Check database status
    ```
 
 2. **Test Export Without Stats**:
    ```bash
-   cgc bundle export test.cgc --repo /path/to/small/repo --no-stats
+   cdr bundle export test.cgc --repo /path/to/small/repo --no-stats
    ```
 
 3. **If that works, test with stats**:
    ```bash
-   cgc bundle export test.cgc --repo /path/to/small/repo
+   cdr bundle export test.cgc --repo /path/to/small/repo
    ```
 
 4. **Test Import**:
    ```bash
-   cgc bundle import test.cgc
+   cdr bundle import test.cgc
    ```
 
 5. **Test Load**:
    ```bash
-   cgc load test.cgc --clear
+   cdr load test.cgc --clear
    ```
 
 ---

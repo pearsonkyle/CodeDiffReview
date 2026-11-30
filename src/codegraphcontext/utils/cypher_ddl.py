@@ -10,7 +10,7 @@ That also matches those words inside a *string literal*, so an ordinary read
 query was silently replaced by ``RETURN 1`` — returning a fabricated value with
 the wrong shape and no error::
 
-    cgc query 'MATCH (f:Function) WHERE f.source CONTAINS "CREATE INDEX"
+    cdr query 'MATCH (f:Function) WHERE f.source CONTAINS "CREATE INDEX"
                RETURN count(f) AS c'
     -> [ { "1": 1 } ]        instead of  [ { "c": 5 } ]
 

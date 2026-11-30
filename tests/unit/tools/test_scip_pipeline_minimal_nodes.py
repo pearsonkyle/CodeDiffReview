@@ -5,7 +5,7 @@
 pipeline gives those a minimal `File` node so the graph accounts for every
 discovered file; the SCIP pipeline used to skip them outright.
 
-`cgc index` compares the graph's File count against the discovery count, so
+`cdr index` compares the graph's File count against the discovery count, so
 the shortfall made it report "Repository '.' has only N of M files indexed.
 Continuing." on every run — a state no amount of re-indexing could clear.
 """
@@ -102,7 +102,7 @@ async def test_generic_files_get_minimal_nodes(tmp_path: Path):
 
 @pytest.mark.asyncio
 async def test_graph_file_count_matches_discovery(tmp_path: Path):
-    """The count `cgc index` checks against must be reachable.
+    """The count `cdr index` checks against must be reachable.
 
     Reproduces the reported shape: 32 source files, 14 non-code files, and a
     'only 32 of 46' warning that never cleared.
@@ -131,5 +131,5 @@ async def test_graph_file_count_matches_discovery(tmp_path: Path):
     )
     assert written == len(discovered), (
         f"graph would hold {written} File nodes but discovery expects "
-        f"{len(discovered)} — `cgc index` will warn on every run"
+        f"{len(discovered)} — `cdr index` will warn on every run"
     )

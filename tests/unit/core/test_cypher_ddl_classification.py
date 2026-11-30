@@ -41,7 +41,7 @@ def test_data_queries_are_not_ddl(query):
     inside string literals, so an ordinary read query was silently replaced
     with `RETURN 1` — a fabricated value of the wrong shape, with no error:
 
-        cgc query 'MATCH (f:Function) WHERE f.source CONTAINS "CREATE INDEX"
+        cdr query 'MATCH (f:Function) WHERE f.source CONTAINS "CREATE INDEX"
                    RETURN count(f) AS c'
         -> [ { "1": 1 } ]      instead of  [ { "c": 5 } ]
 
