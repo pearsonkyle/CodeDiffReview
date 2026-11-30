@@ -193,7 +193,7 @@ class FalkorDBManager:
             with self._lock:
                 if self._driver is None:
                     # CRITICAL FIX: Prevent ~/.local/bin/falkordb.so from shadowing falkordb package
-                    # When running via 'cgc' script installed in ~/.local/bin, sys.path[0] is that dir.
+                    # When running via 'cdr' script installed in ~/.local/bin, sys.path[0] is that dir.
                     if sys.path and sys.path[0]:
                         potential_shadow = os.path.join(sys.path[0], 'falkordb.so')
                         if os.path.exists(potential_shadow):
@@ -312,7 +312,7 @@ class FalkorDBManager:
             cmd = [python_exe]
         else:
             # If not frozen, sys.executable should be python.
-            # But on some platforms (like PIP installs), it might be the 'cgc' entry point script.
+            # But on some platforms (like PIP installs), it might be the 'cdr' entry point script.
             # We check if it looks like python, otherwise search the PATH.
             import shutil
             exe_name = os.path.basename(python_exe).lower()

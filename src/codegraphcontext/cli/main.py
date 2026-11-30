@@ -83,7 +83,7 @@ from .visualizer import (
 
 # Initialize the Typer app and Rich console for formatted output.
 app = typer.Typer(
-    name="cgc",
+    name="cdr",
     help="CodeGraphContext: An MCP server for AI-powered code analysis.",
     add_completion=True,
     # `-h` is accepted as --help on every command, not just at the root.
@@ -91,7 +91,7 @@ app = typer.Typer(
 )
 console = Console(stderr=True)
 # `analyze` prints its primary product (the table, and the notice that there is
-# none), so it goes to stdout like `cgc stats` / `cgc diagram` already do;
+# none), so it goes to stdout like `cdr stats` / `cdr diagram` already do;
 # `console` stays for interactive prompts and diagnostics. Argument validation
 # errors inside those commands remain on the stderr console.
 analyze_result_console = Console()
@@ -154,7 +154,7 @@ def mcp_start():
     except ValueError as e:
         # This typically happens if credentials are still not found after all checks.
         console.print(f"[bold red]Configuration Error:[/bold red] {e}")
-        console.print("Please run `cgc neo4j setup` or use FalkorDB (default).")
+        console.print("Please run `cdr neo4j setup` or use FalkorDB (default).")
         raise typer.Exit(code=1) from e
     except KeyboardInterrupt:
         # Handle graceful shutdown on Ctrl+C.
@@ -199,7 +199,7 @@ def mcp_tools():
 # Abbreviation for mcp setup
 @app.command("m", rich_help_panel="Shortcuts")
 def mcp_setup_alias():
-    """Shortcut for 'cgc mcp setup'"""
+    """Shortcut for 'cdr mcp setup'"""
     mcp_setup()
 
 
@@ -227,7 +227,7 @@ def neo4j_setup():
 # Abbreviation for neo4j setup
 @app.command("n", rich_help_panel="Shortcuts")
 def neo4j_setup_alias():
-    """Shortcut for 'cgc neo4j setup'"""
+    """Shortcut for 'cdr neo4j setup'"""
     neo4j_setup()
 
 
@@ -310,7 +310,7 @@ def _load_credentials(cli_context_flag: Optional[str] = None):
     Priority order (highest to lowest):
     1. Runtime environment variables (shell/CI)
     2. Local `.codegraphcontext/.env` and `.env` in the current project directory (per-repo mode only)
-    3. Global `~/.codegraphcontext/.env` (user defaults, including `cgc config set`)
+    3. Global `~/.codegraphcontext/.env` (user defaults, including `cdr config set`)
     4. Local `mcp.json` env vars (project defaults)
 
     Duplicate loading is skipped when the local file resolves to the same path as the global file.
@@ -405,7 +405,7 @@ def _load_credentials(cli_context_flag: Optional[str] = None):
     # Apply merged config to environment, but never override runtime env.
     # Apply merged config to environment.
     # IMPORTANT: DB-selection keys set in the shell must win over .env defaults.
-    # E.g. `DEFAULT_DATABASE=falkordb cgc index …` must not be overridden by
+    # E.g. `DEFAULT_DATABASE=falkordb cdr index …` must not be overridden by
     # DEFAULT_DATABASE=neo4j sitting in ~/.codegraphcontext/.env
     for key, value in merged_config.items():
         if value is not None:  # Only set non-None values
@@ -566,10 +566,10 @@ def config_set(
     Set a configuration value.
     
     Examples:
-        cgc config set DEFAULT_DATABASE neo4j
-        cgc config set INDEX_VARIABLES false
-        cgc config set MAX_FILE_SIZE_MB 20
-        cgc config set DEBUG_LOGS true
+        cdr config set DEFAULT_DATABASE neo4j
+        cdr config set INDEX_VARIABLES false
+        cdr config set MAX_FILE_SIZE_MB 20
+        cdr config set DEBUG_LOGS true
     """
     if not config_manager.set_config_value(key, value):
         raise typer.Exit(code=1)
@@ -592,12 +592,12 @@ def config_db(backend: str = typer.Argument(..., help="Database backend: 'neo4j'
     """
     Quickly switch the default database backend.
     
-    Shortcut for 'cgc config set DEFAULT_DATABASE <backend>'.
+    Shortcut for 'cdr config set DEFAULT_DATABASE <backend>'.
     
     Examples:
-        cgc config db neo4j
-        cgc config db falkordb
-        cgc config db kuzudb
+        cdr config db neo4j
+        cdr config db falkordb
+        cdr config db kuzudb
     """
     backend = backend.lower()
     if backend not in ['falkordb', 'falkordb-remote', 'neo4j', 'kuzudb', 'nornic', 'ladybugdb']:
@@ -630,9 +630,9 @@ def prompt_add(
     The file path is stored relative to the project root.
     
     Examples:
-        cgc prompt add skills.md
-        cgc prompt add docs/custom-instructions.txt
-        cgc prompt add /absolute/path/to/prompt.md
+        cdr prompt add skills.md
+        cdr prompt add docs/custom-instructions.txt
+        cdr prompt add /absolute/path/to/prompt.md
     """
     try:
         success = project_config.add_prompt_file(path)
@@ -655,7 +655,7 @@ def prompt_list():
         
         if not prompts:
             console.print("[yellow]No custom prompt files registered.[/yellow]")
-            console.print("\nUse [cyan]cgc prompt add <path>[/cyan] to register a prompt file.")
+            console.print("\nUse [cyan]cdr prompt add <path>[/cyan] to register a prompt file.")
             return
         
         console.print("[bold cyan]Registered Prompt Files:[/bold cyan]\n")
@@ -694,8 +694,8 @@ def prompt_remove(
     Unregisters a prompt file so it will no longer be injected into the LLM system prompt.
     
     Examples:
-        cgc prompt remove skills.md
-        cgc prompt remove docs/custom-instructions.txt
+        cdr prompt remove skills.md
+        cdr prompt remove docs/custom-instructions.txt
     """
     try:
         success = project_config.remove_prompt_file(path)
@@ -729,9 +729,9 @@ def bundle_export(
     instantly without re-indexing. Perfect for sharing famous repositories.
     
     Examples:
-        cgc bundle export numpy.cgc --repo /path/to/numpy
-        cgc bundle export my-project.cgc
-        cgc bundle export all-repos.cgc --no-stats
+        cdr bundle export numpy.cgc --repo /path/to/numpy
+        cdr bundle export my-project.cgc
+        cdr bundle export all-repos.cgc --no-stats
     """
     _load_credentials()
     from codegraphcontext.core.cgc_bundle import CGCBundle
@@ -823,8 +823,8 @@ def bundle_import(
     replace all existing data with the bundle contents.
     
     Examples:
-        cgc bundle import numpy.cgc
-        cgc bundle import my-project.cgc --clear --yes
+        cdr bundle import numpy.cgc
+        cdr bundle import my-project.cgc --clear --yes
     """
     _load_credentials()
     from codegraphcontext.core.cgc_bundle import CGCBundle
@@ -986,9 +986,9 @@ def bundle_load(
     3. Import the bundle into the database
     
     Examples:
-        cgc load numpy
-        cgc load numpy.cgc --clear
-        cgc load /path/to/bundle.cgc
+        cdr load numpy
+        cdr load numpy.cgc --clear
+        cdr load /path/to/bundle.cgc
     """
     _load_credentials()
     
@@ -1031,7 +1031,7 @@ def bundle_load(
     
     except Exception as e:
         console.print(f"[bold red]Error: {e}[/bold red]")
-        console.print("[dim]Use 'cgc registry list' to see available bundles[/dim]")
+        console.print("[dim]Use 'cdr registry list' to see available bundles[/dim]")
         raise typer.Exit(code=1)
 
 @bundle_app.command("merge")
@@ -1043,7 +1043,7 @@ def bundle_merge(
     """
     Git merge driver for .cgc bundle files.
 
-    Registered by `cgc hook install` as `merge.cgc-bundle.driver = cgc bundle
+    Registered by `cdr hook install` as `merge.cgc-bundle.driver = cdr bundle
     merge %O %A %B`. Git invokes it with temp files holding the ancestor (%O),
     current (%A) and other (%B) versions; the merge result must be left in the
     %A file and the driver must exit 0 for the merge to proceed.
@@ -1051,7 +1051,7 @@ def bundle_merge(
     Bundles are binary snapshots that cannot be merged line-by-line, so the
     strategy is: if both sides are identical, accept either; otherwise keep
     the current branch's version (already in the %A file) and warn that the
-    bundle should be regenerated with `cgc export` after the merge.
+    bundle should be regenerated with `cdr export` after the merge.
     """
     current_path = Path(current)
     other_path = Path(other)
@@ -1077,7 +1077,7 @@ def bundle_merge(
         "Keeping the current branch's version.[/yellow]"
     )
     console.print(
-        "[yellow]The bundle may be stale — regenerate it with 'cgc export' after the merge.[/yellow]"
+        "[yellow]The bundle may be stale — regenerate it with 'cdr export' after the merge.[/yellow]"
     )
     raise typer.Exit(code=0)
 
@@ -1097,7 +1097,7 @@ def hook_install(
     """
     Install CGC-managed Git hooks in the nearest repository.
 
-    The installed hooks run `cgc update <repo> --quiet` after commits and
+    The installed hooks run `cdr update <repo> --quiet` after commits and
     checkouts. Existing non-CGC hooks are preserved unless --force is used.
     """
     try:
@@ -1157,7 +1157,7 @@ def export_shortcut(
     exclude_labels: Optional[str] = typer.Option(None, "--exclude-labels", help="Comma-separated node labels to leave out of the bundle, with their edges (e.g. DbTable,ExternalClass) (#1323)"),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
 ):
-    """Shortcut for 'cgc bundle export'"""
+    """Shortcut for 'cdr bundle export'"""
     bundle_export(
         output=output,
         repo=repo,
@@ -1186,9 +1186,9 @@ def diagram(
     documentation.
 
     Example:
-        cgc diagram . > architecture.mmd
-        cgc diagram . --format dot -o graph.dot && dot -Tsvg graph.dot -o graph.svg
-        cgc diagram . --level call --limit 100
+        cdr diagram . > architecture.mmd
+        cdr diagram . --format dot -o graph.dot && dot -Tsvg graph.dot -o graph.svg
+        cdr diagram . --level call --limit 100
     """
     output_format = output_format.lower()
     if output_format not in ("mermaid", "dot"):
@@ -1279,7 +1279,7 @@ def load_shortcut(
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation when using --clear"),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
 ):
-    """Shortcut for 'cgc bundle load'"""
+    """Shortcut for 'cdr bundle load'"""
     # Must pass every option explicitly: invoked as a plain function, Typer does not
     # resolve defaults, so an omitted parameter keeps its OptionInfo sentinel.
     bundle_load(bundle_name, clear, password=password, verify_key=verify_key, yes=yes, context=context)
@@ -1344,9 +1344,9 @@ def registry_list(
     By default, shows all versions. Use --unique to see only the most recent version per package.
     
     Examples:
-        cgc registry list
-        cgc registry list --verbose
-        cgc registry list --unique
+        cdr registry list
+        cdr registry list --verbose
+        cdr registry list --unique
     """
     from .registry_commands import list_bundles
     list_bundles(verbose=verbose, unique=unique)
@@ -1361,9 +1361,9 @@ def registry_search(
     Searches bundle names, repositories, and descriptions for matches.
     
     Examples:
-        cgc registry search numpy
-        cgc registry search web
-        cgc registry search http
+        cdr registry search numpy
+        cdr registry search web
+        cdr registry search http
     """
     from .registry_commands import search_bundles
     search_bundles(query)
@@ -1381,9 +1381,9 @@ def registry_download(
     Use --load to automatically import the bundle after downloading.
     
     Examples:
-        cgc registry download numpy
-        cgc registry download pandas --output ./bundles
-        cgc registry download fastapi --load
+        cdr registry download numpy
+        cdr registry download pandas --output ./bundles
+        cdr registry download fastapi --load
     """
     from .registry_commands import download_bundle
     
@@ -1405,8 +1405,8 @@ def registry_request(
     The bundle will be available in the registry after 5-10 minutes.
     
     Examples:
-        cgc registry request https://github.com/encode/httpx
-        cgc registry request https://github.com/pallets/flask
+        cdr registry request https://github.com/encode/httpx
+        cdr registry request https://github.com/pallets/flask
     """
     from .registry_commands import request_bundle
     request_bundle(repo_url, wait=wait)
@@ -1494,9 +1494,9 @@ def doctor():
             if missing:
                 console.print("   [red]✗[/red] Neo4j credentials not configured")
                 console.print("       Run:")
-                console.print("       cgc config set NEO4J_URI bolt://localhost:7687")
-                console.print("       cgc config set NEO4J_USERNAME neo4j")
-                console.print("       cgc config set NEO4J_PASSWORD <your-password>")
+                console.print("       cdr config set NEO4J_URI bolt://localhost:7687")
+                console.print("       cdr config set NEO4J_USERNAME neo4j")
+                console.print("       cdr config set NEO4J_PASSWORD <your-password>")
                 all_checks_passed = False
             else:
                 host, port = DatabaseManager.extract_host_port(uri)
@@ -1543,7 +1543,7 @@ def doctor():
             is_valid, validation_error = FalkorDBRemoteManager.validate_config()
             if not is_valid:
                 console.print(f"   [red]✗[/red] FalkorDB remote config invalid: {validation_error}")
-                console.print("       Run: cgc config set FALKORDB_HOST <hostname>")
+                console.print("       Run: cdr config set FALKORDB_HOST <hostname>")
                 all_checks_passed = False
             else:
                 try:
@@ -1669,14 +1669,14 @@ def doctor():
         console.print(f"   [red]✗[/red] Permission check error: {e}")
         all_checks_passed = False
     
-    # 5. Check cgc command availability
+    # 5. Check cdr command availability
     console.print("\n[bold]5. Checking CGC Command...[/bold]")
     import shutil
-    cgc_path = shutil.which("cgc")
+    cgc_path = shutil.which("cdr") or shutil.which("cgc")
     if cgc_path:
-        console.print(f"   [green]✓[/green] cgc command found at: {cgc_path}")
+        console.print(f"   [green]✓[/green] cdr command found at: {cgc_path}")
     else:
-        console.print("   [yellow]⚠[/yellow] cgc command not in PATH (using python -m cgc)")
+        console.print("   [yellow]⚠[/yellow] cdr command not in PATH (using python -m codegraphcontext)")
         warnings_found = True
     
     # Final summary
@@ -1691,9 +1691,9 @@ def doctor():
     else:
         console.print("[bold yellow]⚠️  Some issues detected. Please review the output above.[/bold yellow]")
         console.print("\n[cyan]Common fixes:[/cyan]")
-        console.print("  • For Neo4j issues: Run 'cgc neo4j setup'")
+        console.print("  • For Neo4j issues: Run 'cdr neo4j setup'")
         console.print("  • For missing packages: pip install codegraphcontext")
-        console.print("  • For config issues: Run 'cgc config reset'")
+        console.print("  • For config issues: Run 'cdr config reset'")
         raise typer.Exit(code=1)
     console.print("=" * 60 + "\n")
 
@@ -1762,9 +1762,9 @@ def index(
         console.print(f"  • Path indexed     : [green]{path}[/green]")
         console.print(f"  • Python files     : [yellow]{len(py_files)}[/yellow]")
         console.print(f"  • Total lines      : [yellow]{total_lines}[/yellow]")
-        console.print(f"\n  • Run [bold]cgc analyze complexity[/bold] to find complex functions")
-        console.print(f"  • Run [bold]cgc analyze dead-code[/bold] to find unused code")
-        console.print(f"  • Run [bold]cgc list[/bold] to see all indexed repositories")
+        console.print(f"\n  • Run [bold]cdr analyze complexity[/bold] to find complex functions")
+        console.print(f"  • Run [bold]cdr analyze dead-code[/bold] to find unused code")
+        console.print(f"  • Run [bold]cdr list[/bold] to see all indexed repositories")
         console.print("\n[dim]Tip: Use --summarize anytime after indexing to see this.[/dim]")
 
 @app.command()
@@ -1777,7 +1777,7 @@ def update(
     Refresh an existing repository index.
 
     This command is intentionally small and hook-friendly; Git hooks installed
-    with `cgc hook install` call it after commits and checkouts.
+    with `cdr hook install` call it after commits and checkouts.
     """
     _load_credentials()
     if path is None:
@@ -1836,9 +1836,9 @@ def delete(
     Use --all to delete all repositories at once (requires confirmation).
     
     Examples:
-        cgc delete                    # Select an indexed repository interactively
-        cgc delete ./my-project       # Delete specific repository
-        cgc delete --all              # Delete all repositories
+        cdr delete                    # Select an indexed repository interactively
+        cdr delete ./my-project       # Delete specific repository
+        cdr delete --all              # Delete all repositories
     """
     _load_credentials()
     
@@ -1925,7 +1925,7 @@ def delete(
             # --yes must not select an implicit target, even in a terminal.
             if yes or not (sys.stdin.isatty() and sys.stdout.isatty()):
                 console.print("[red]Error: Please provide a path or use --all to delete all repositories[/red]")
-                console.print("Usage: cgc delete <path> or cgc delete --all")
+                console.print("Usage: cdr delete <path> or cdr delete --all")
                 raise typer.Exit(code=1)
             delete_selected_repository_helper(context)
             return
@@ -1968,16 +1968,16 @@ def explain_diff_command(
     order. No LLM is involved.
 
     Examples:
-        cgc explain-diff                      # uncommitted work
-        cgc explain-diff main..HEAD -f markdown > review.md
-        cgc explain-diff HEAD -f html -o review.html
+        cdr explain-diff                      # uncommitted work
+        cdr explain-diff main..HEAD -f markdown > review.md
+        cdr explain-diff HEAD -f html -o review.html
     """
     import sys as _sys
     from . import cli_helpers as _cli_helpers
     from .diff_commands import run_explain_diff
 
     # stdout carries only the explanation (pipe-safe for json/markdown); init
-    # chatter goes to stderr for the init window, as `cgc diagram` does.
+    # chatter goes to stderr for the init window, as `cdr diagram` does.
     _prev_console_file = _cli_helpers.console._file
     if output is None:
         _cli_helpers.console.file = _sys.stderr
@@ -2002,7 +2002,7 @@ def explain_diff_command(
 @app.command("map")
 def map_command(
     repo: Optional[str] = typer.Option(None, "--repo", "-r", help="Repository path. Defaults to the current directory."),
-    output: Optional[str] = typer.Option(None, "--output", "-o", help="HTML file to write (default cgc-map.html)."),
+    output: Optional[str] = typer.Option(None, "--output", "-o", help="HTML file to write (default cdr-map.html)."),
     open_browser: bool = typer.Option(False, "--open", help="Open the map in a browser."),
     include_all: bool = typer.Option(
         False, "--all", help="Also draw test fixtures, vendored, generated, example and build files."
@@ -2015,8 +2015,8 @@ def map_command(
     Writes one self-contained HTML file (no network access needed to view it).
 
     Examples:
-        cgc map --open
-        cgc map -r ~/src/project -o project-map.html
+        cdr map --open
+        cdr map -r ~/src/project -o project-map.html
     """
     from .diff_commands import run_map
 
@@ -2047,9 +2047,9 @@ def report(
     and Maven module dependency summaries.
 
     Examples:
-        cgc report
-        cgc report --output /tmp/my_report.md
-        cgc report --java
+        cdr report
+        cdr report --output /tmp/my_report.md
+        cdr report --java
     """
     _load_credentials()
     output_path = Path(output) if output else Path.cwd() / "CGC_REPORT.md"
@@ -2084,7 +2084,7 @@ def report(
 @app.command()
 def visualize(
     repo: Optional[str] = typer.Option(None, "--repo", "-r", help="Path to the repository to visualize."),
-    # `-h` is --help everywhere else in the CLI; use -H so `cgc visualize -h`
+    # `-h` is --help everywhere else in the CLI; use -H so `cdr visualize -h`
     # doesn't fail with "Option '-h' requires an argument".
     host: str = typer.Option("127.0.0.1", "--host", "-H", help="Host interface to bind to."),
     port: int = typer.Option(8000, "--port", "-p", help="Port to run the visualizer server on."),
@@ -2138,7 +2138,7 @@ def watch(
         "--sync-on-start",
         help=(
             "Synchronize already-indexed files before watching. "
-            "Defaults off; use 'cgc index --force' for a full re-index."
+            "Defaults off; use 'cdr index --force' for a full re-index."
         ),
     ),
 ):
@@ -2158,11 +2158,11 @@ def watch(
     Press Ctrl+C to stop watching.
     
     Examples:
-        cgc watch .                    # Watch current directory
-        cgc watch /path/to/project     # Watch specific directory
-        cgc watch --poll .             # Use polling for Docker/NFS/SMB mounts
-        cgc watch --sync-on-start .    # Reconcile current files before watching
-        cgc w .                        # Using shortcut alias
+        cdr watch .                    # Watch current directory
+        cdr watch /path/to/project     # Watch specific directory
+        cdr watch --poll .             # Use polling for Docker/NFS/SMB mounts
+        cdr watch --sync-on-start .    # Reconcile current files before watching
+        cdr w .                        # Using shortcut alias
 
     Set CGC_WATCH_POLLING=1 to use polling without passing --poll.
     """
@@ -2178,14 +2178,14 @@ def unwatch(
     [MCP only] Stop watching a directory for changes.
 
     Not supported from the CLI: this cannot reach a watcher running in another
-    process. Press Ctrl+C in the 'cgc watch' terminal, or use the
+    process. Press Ctrl+C in the 'cdr watch' terminal, or use the
     'unwatch_directory' MCP tool.
     
     Note: This command is primarily for MCP server mode.
     For CLI watch mode, simply press Ctrl+C in the watch terminal.
     
     Examples:
-        cgc unwatch /path/to/project
+        cdr unwatch /path/to/project
     """
     _load_credentials()
     unwatch_helper(path)
@@ -2201,10 +2201,10 @@ def watching(
     process. Use the 'list_watched_paths' MCP tool.
     
     Note: This command is primarily for MCP server mode.
-    For CLI watch mode, check the terminal where you ran 'cgc watch'.
+    For CLI watch mode, check the terminal where you ran 'cdr watch'.
     
     Examples:
-        cgc watching
+        cdr watching
     """
     _load_credentials()
     list_watching_helper()
@@ -2234,10 +2234,10 @@ def find_by_name(
     config key, or per-invocation with --fuzzy / --no-fuzzy).
 
     Examples:
-        cgc find name MyClass
-        cgc find name calculate --type function
-        cgc find name MyClass --no-fuzzy
-        cgc find name MyClass --visual
+        cdr find name MyClass
+        cdr find name calculate --type function
+        cdr find name MyClass --no-fuzzy
+        cdr find name MyClass --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2367,9 +2367,9 @@ def find_by_pattern(
     Find code elements using substring matching.
     
     Examples:
-        cgc find pattern "Auth"       # Finds Auth, Authentication, Authorize...
-        cgc find pattern "process_"   # Finds process_data, process_request...
-        cgc find pattern "Auth" --visual
+        cdr find pattern "Auth"       # Finds Auth, Authentication, Authorize...
+        cdr find pattern "process_"   # Finds process_data, process_request...
+        cdr find pattern "Auth" --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2460,9 +2460,9 @@ def find_by_type(
     Find all elements of a specific type.
     
     Examples:
-        cgc find type class
-        cgc find type function --limit 100
-        cgc find type class --visual
+        cdr find type class
+        cdr find type function --limit 100
+        cdr find type class --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2516,8 +2516,8 @@ def find_by_variable(
     Find variables by name.
     
     Examples:
-        cgc find variable MAX_RETRIES
-        cgc find variable config
+        cdr find variable MAX_RETRIES
+        cdr find variable config
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2562,8 +2562,8 @@ def find_by_content_search(
     Search code content (source and docstrings) using full-text index.
     
     Examples:
-        cgc find content "error 503"
-        cgc find content "TODO: refactor"
+        cdr find content "error 503"
+        cdr find content "TODO: refactor"
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2582,7 +2582,7 @@ def find_by_content_search(
             ):
                 console.print("\n[bold red]Neo4j full-text index is unavailable.[/bold red]")
                 console.print("[yellow]Create the code_search_index or use:[/yellow]")
-                console.print(f"  [dim]cgc find pattern \"{query}\"[/dim]\n")
+                console.print(f"  [dim]cdr find pattern \"{query}\"[/dim]\n")
                 raise typer.Exit(code=1)
             raise
         
@@ -2621,8 +2621,8 @@ def find_by_decorator_search(
     Find functions with a specific decorator.
     
     Examples:
-        cgc find decorator app.route
-        cgc find decorator test --file tests/test_main.py
+        cdr find decorator app.route
+        cdr find decorator test --file tests/test_main.py
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2675,9 +2675,9 @@ def find_by_argument_search(
     Find functions that take a specific argument/parameter name or type.
     
     Examples:
-        cgc find argument password
-        cgc find argument user_id --file src/auth.py
-        cgc find argument OrderFilter
+        cdr find argument password
+        cdr find argument user_id --file src/auth.py
+        cdr find argument OrderFilter
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2737,9 +2737,9 @@ def analyze_calls(
     Show what functions this function calls (callees).
     
     Example:
-        cgc analyze calls process_data
-        cgc analyze calls process_data --file src/main.py
-        cgc analyze calls process_data --visual
+        cdr analyze calls process_data
+        cdr analyze calls process_data --file src/main.py
+        cdr analyze calls process_data --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2800,9 +2800,9 @@ def analyze_callers(
     Show what functions call this function.
     
     Example:
-        cgc analyze callers process_data
-        cgc analyze callers process_data --file src/main.py
-        cgc analyze callers process_data --visual
+        cdr analyze callers process_data
+        cdr analyze callers process_data --file src/main.py
+        cdr analyze callers process_data --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2868,9 +2868,9 @@ def analyze_chain(
     Show call chain between two functions.
     
     Example:
-        cgc analyze chain main process_data --depth 10
-        cgc analyze chain main process --from-file main.py --to-file utils.py
-        cgc analyze chain main process_data --visual
+        cdr analyze chain main process_data --depth 10
+        cdr analyze chain main process --from-file main.py --to-file utils.py
+        cdr analyze chain main process_data --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -2943,8 +2943,8 @@ def analyze_kotlin_call_audit(
     Audit Kotlin function call edges for multi-target callsite ambiguity.
 
     Example:
-        cgc analyze kotlin-call-audit --context elrond-stable --fail-on-ambiguity
-        cgc analyze kotlin-call-audit --json
+        cdr analyze kotlin-call-audit --context elrond-stable --fail-on-ambiguity
+        cdr analyze kotlin-call-audit --json
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3002,9 +3002,9 @@ def analyze_dependencies(
     Show dependencies and imports for a module.
     
     Example:
-        cgc analyze deps numpy
-        cgc analyze deps mymodule --no-external
-        cgc analyze deps mymodule --visual
+        cdr analyze deps numpy
+        cdr analyze deps mymodule --no-external
+        cdr analyze deps mymodule --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3067,9 +3067,9 @@ def analyze_inheritance_tree(
     Show inheritance hierarchy for a class.
     
     Example:
-        cgc analyze tree MyClass
-        cgc analyze tree MyClass --file src/models.py
-        cgc analyze tree MyClass --visual
+        cdr analyze tree MyClass
+        cdr analyze tree MyClass --file src/models.py
+        cdr analyze tree MyClass --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3135,14 +3135,14 @@ def analyze_complexity(
     Show cyclomatic complexity for functions.
     
     Example:
-        cgc analyze complexity                    # Most complex functions
-        cgc analyze complexity --threshold 15     # Functions over threshold
-        cgc analyze complexity my_function        # Specific function
-        cgc analyze complexity my_function -f file.py # Specific function in file
-        cgc analyze complexity src/main.py        # Most complex functions in file
-        cgc analyze complexity main.py            # Most complex functions in file
-        cgc analyze complexity --file src/main.py # Alternative file syntax
-        cgc analyze complexity -t 10 --format json --fail-on-violations  # CI gate
+        cdr analyze complexity                    # Most complex functions
+        cdr analyze complexity --threshold 15     # Functions over threshold
+        cdr analyze complexity my_function        # Specific function
+        cdr analyze complexity my_function -f file.py # Specific function in file
+        cdr analyze complexity src/main.py        # Most complex functions in file
+        cdr analyze complexity main.py            # Most complex functions in file
+        cdr analyze complexity --file src/main.py # Alternative file syntax
+        cdr analyze complexity -t 10 --format json --fail-on-violations  # CI gate
     """
     output_format = output_format.lower()
     if output_format not in ("text", "json", "csv"):
@@ -3307,7 +3307,7 @@ def analyze_complexity(
     # CI gate (#1333): explicit opt-in keeps exploratory usage exit-0 —
     # the config default threshold means most codebases have *some*
     # function above it, and failing every casual invocation would break
-    # innocent `cgc analyze complexity && …` chains.
+    # innocent `cdr analyze complexity && …` chains.
     if fail_on_violations and violations:
         raise typer.Exit(code=1)
 
@@ -3325,8 +3325,8 @@ def analyze_dead_code(
     reports dead code from every indexed repository. Pass a path to scope it.
 
     Example:
-        cgc analyze dead-code .
-        cgc analyze dead-code --exclude route,task,api
+        cdr analyze dead-code .
+        cdr analyze dead-code --exclude route,task,api
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3413,9 +3413,9 @@ def analyze_overrides(
     Useful for finding polymorphic implementations and method overrides.
     
     Example:
-        cgc analyze overrides area
-        cgc analyze overrides process
-        cgc analyze overrides area --visual
+        cdr analyze overrides area
+        cdr analyze overrides process
+        cdr analyze overrides area --visual
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3474,9 +3474,9 @@ def analyze_variable_usage(
     Shows all instances of the variable and their scope (function, class, module).
     
     Example:
-        cgc analyze variable MAX_RETRIES
-        cgc analyze variable config
-        cgc analyze variable x --file math_utils.py
+        cdr analyze variable MAX_RETRIES
+        cdr analyze variable config
+        cdr analyze variable x --file math_utils.py
     """
     _load_credentials()
     services = _initialize_services(context)
@@ -3546,9 +3546,9 @@ def query_graph(
     Execute a custom Cypher query on the code graph.
     
     Examples:
-        cgc query "MATCH (f:Function) RETURN f.name LIMIT 10"
-        cgc query "MATCH (c:Class)-[:CONTAINS]->(m) RETURN c.name, count(m)"
-        cgc query "MATCH (n)-[r]->(m) RETURN n,r,m LIMIT 50" --visual
+        cdr query "MATCH (f:Function) RETURN f.name LIMIT 10"
+        cdr query "MATCH (c:Class)-[:CONTAINS]->(m) RETURN c.name, count(m)"
+        cdr query "MATCH (n)-[r]->(m) RETURN n,r,m LIMIT 50" --visual
     """
     _load_credentials()
     
@@ -3564,8 +3564,8 @@ def cypher_legacy(
     query: str = typer.Argument(..., help="The read-only Cypher query to execute."),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
 ):
-    """[Deprecated] Use 'cgc query' instead."""
-    console.print("[yellow]⚠️  'cgc cypher' is deprecated. Use 'cgc query' instead.[/yellow]")
+    """[Deprecated] Use 'cdr query' instead."""
+    console.print("[yellow]⚠️  'cdr cypher' is deprecated. Use 'cdr query' instead.[/yellow]")
     cypher_helper(query, context)
 
 
@@ -3582,16 +3582,16 @@ def index_abbrev(
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use"),
     no_progress: bool = typer.Option(False, "--no-progress", help="Disable live progress rendering during indexing.")
 ):
-    """Shortcut for 'cgc index'"""
+    """Shortcut for 'cdr index'"""
     # `summarize` must be passed explicitly: omitted, it keeps its OptionInfo
-    # sentinel, which is truthy — so `cgc i` always printed the summary.
+    # sentinel, which is truthy — so `cdr i` always printed the summary.
     index(path, force=force, summarize=summarize, context=context, no_progress=no_progress)
 
 @app.command("ls", rich_help_panel="Shortcuts")
 def list_abbrev(
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use")
 ):
-    """Shortcut for 'cgc list'"""
+    """Shortcut for 'cdr list'"""
     list_repositories(context=context)
 
 @app.command("rm", rich_help_panel="Shortcuts")
@@ -3601,7 +3601,7 @@ def delete_abbrev(
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip the confirmation prompt (for CI/non-interactive use)"),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use")
 ):
-    """Shortcut for 'cgc delete'"""
+    """Shortcut for 'cdr delete'"""
     # `yes` must be forwarded explicitly: omitted, it keeps its OptionInfo
     # sentinel, which is truthy — silently skipping the confirmation.
     delete(path, all_repos, yes=yes, context=context)
@@ -3612,7 +3612,7 @@ def visualize_abbrev(
     port: int = typer.Option(8000, "--port", "-p", help="Port to run the visualizer server on."),
     context: Optional[str] = typer.Option(None, "--context", "-c", help="Specific context to use")
 ):
-    """Shortcut for 'cgc visualize'"""
+    """Shortcut for 'cdr visualize'"""
     _load_credentials()
     # `port` must be passed by keyword: visualize_helper's second positional
     # parameter is `host`, so the int landed there and the server tried to bind
@@ -3633,11 +3633,11 @@ def watch_abbrev(
         "--sync-on-start",
         help=(
             "Synchronize already-indexed files before watching. "
-            "Defaults off; use 'cgc index --force' for a full re-index."
+            "Defaults off; use 'cdr index --force' for a full re-index."
         ),
     ),
 ):
-    """Shortcut for 'cgc watch'"""
+    """Shortcut for 'cdr watch'"""
     watch(path, context=context, poll=poll, sync_on_start=sync_on_start)
 
 
@@ -3699,7 +3699,7 @@ def main(
     ),
 ):
     """
-    Main entry point for the cgc CLI application.
+    Main entry point for the cdr CLI application.
     If no subcommand is provided, it displays a welcome message with instructions.
     """
     if db_path:
@@ -3722,21 +3722,21 @@ def main(
         raise typer.Exit()
 
     if ctx.invoked_subcommand is None:
-        console.print("[bold green]👋 Welcome to CodeGraphContext (cgc)![/bold green]\n")
+        console.print("[bold green]👋 Welcome to CodeGraphContext (cdr)![/bold green]\n")
         console.print("CodeGraphContext is both an [bold cyan]MCP server[/bold cyan] and a [bold cyan]CLI toolkit[/bold cyan] for code analysis.\n")
         console.print("🤖 [bold]For MCP Server Mode (AI assistants):[/bold]")
-        console.print("   1. Run [cyan]cgc mcp setup[/cyan] (or [cyan]cgc m[/cyan]) to configure your IDE")
-        console.print("   2. Run [cyan]cgc mcp start[/cyan] to launch the server\n")
+        console.print("   1. Run [cyan]cdr mcp setup[/cyan] (or [cyan]cdr m[/cyan]) to configure your IDE")
+        console.print("   2. Run [cyan]cdr mcp start[/cyan] to launch the server\n")
         console.print("🛠️  [bold]For CLI Toolkit Mode (direct usage):[/bold]")
-        console.print("   • [cyan]cgc index .[/cyan] - Index your current directory")
-        console.print("   • [cyan]cgc list[/cyan] - List indexed repositories\n")
+        console.print("   • [cyan]cdr index .[/cyan] - Index your current directory")
+        console.print("   • [cyan]cdr list[/cyan] - List indexed repositories\n")
         console.print("📊 [bold]Using Neo4j instead of FalkorDB?[/bold]")
-        console.print("     Run [cyan]cgc neo4j setup[/cyan] (or [cyan]cgc n[/cyan]) to configure Neo4j\n")
+        console.print("     Run [cyan]cdr neo4j setup[/cyan] (or [cyan]cdr n[/cyan]) to configure Neo4j\n")
         console.print("📈 [bold]Want visual graph output?[/bold]")
         console.print("     Add [cyan]-V[/cyan] or [cyan]--visual[/cyan] to any analyze/find command\n")
-        console.print("👉 Run [cyan]cgc help[/cyan] to see all available commands")
-        console.print("👉 Run [cyan]cgc --version[/cyan] to check the version\n")
-        console.print("👉 Running [green]codegraphcontext[/green] works the same as using [green]cgc[/green]")
+        console.print("👉 Run [cyan]cdr help[/cyan] to see all available commands")
+        console.print("👉 Run [cyan]cdr --version[/cyan] to check the version\n")
+        console.print("👉 Running [green]codegraphcontext[/green] or the old name [green]cgc[/green] works the same as using [green]cdr[/green]")
 
 
 # ============================================================================

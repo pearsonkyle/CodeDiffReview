@@ -1,4 +1,4 @@
-"""#1333: `cgc analyze complexity` as a CI quality gate.
+"""#1333: `cdr analyze complexity` as a CI quality gate.
 
 Machine-readable output on a clean stdout, and an opt-in non-zero exit code.
 Hermetic: per-test HOME, embedded backend.

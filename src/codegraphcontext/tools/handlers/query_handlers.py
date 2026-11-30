@@ -112,7 +112,7 @@ def visualize_graph_query(db_manager, **args) -> Dict[str, Any]:
         return {
             "success": True,
             "visualization_url": visualization_url,
-            "message": "Click the URL to visualize this specific query in the Playground UI. (Ensure 'cgc visualize' is running)",
+            "message": "Click the URL to visualize this specific query in the Playground UI. (Ensure 'cdr visualize' is running)",
         }
     except Exception as e:
         debug_log(f"Error generating visualization URL: {str(e)}")

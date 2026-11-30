@@ -10,7 +10,7 @@ To index the repository directory you are currently working in, navigate to the 
 
 ```bash
 cd /path/to/project
-cgc index
+cdr index
 ```
 
 ### Ingestion Scopes
@@ -18,17 +18,17 @@ By default, the `index` command scans all supported source files in the current 
 
 ```bash
 # Index only the core module folder
-cgc index ./src/core
+cdr index ./src/core
 
 # Index a single file
-cgc index ./src/main.py
+cdr index ./src/main.py
 ```
 
 ### Overwriting the Index
 CGC tracks modification timestamps and file hashes to perform incremental scans. To force a full re-index of all files, bypass the cache with the `--force` flag:
 
 ```bash
-cgc index --force
+cdr index --force
 ```
 
 ---
@@ -41,7 +41,7 @@ Use the `add-package` command:
 
 ```bash
 # Ingest requests library
-cgc add-package requests python
+cdr add-package requests python
 ```
 
 The command resolves the package's installation path on your system, parses its definitions, and appends the nodes to your active context.
@@ -62,13 +62,13 @@ For active development, run a foreground filesystem watcher to capture file writ
 
 ```bash
 # Start watching the active workspace
-cgc watch
+cdr watch
 ```
 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Watch as cgc watch
+    participant Watch as cdr watch
     participant FileSystem
     participant ParsingQueue
 
@@ -82,7 +82,7 @@ sequenceDiagram
     Watch->>ParsingQueue: Queue updated file
 ```
 
-`cgc watch` runs in the foreground. Press **Ctrl+C in its terminal** to stop monitoring and close the embedded database cleanly. Separate CLI processes cannot manage its watcher: `cgc watching` and `cgc unwatch` currently return an unsupported-operation error.
+`cdr watch` runs in the foreground. Press **Ctrl+C in its terminal** to stop monitoring and close the embedded database cleanly. Separate CLI processes cannot manage its watcher: `cdr watching` and `cdr unwatch` currently return an unsupported-operation error.
 
 For watchers owned by the MCP server, call `list_watched_paths` or `unwatch_directory` through that same running server.
 

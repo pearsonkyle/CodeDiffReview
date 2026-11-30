@@ -77,7 +77,7 @@ def test_delete_all_still_requires_its_double_confirmation():
 @pytest.mark.parametrize("helper", ["unwatch_helper", "list_watching_helper"])
 def test_watch_commands_do_not_report_success(helper):
     """Both bodies were console.print only — no watcher state was touched —
-    yet they exited 0. `cgc unwatch` even echoed a nonexistent path back as
+    yet they exited 0. `cdr unwatch` even echoed a nonexistent path back as
     'Path specified:', which reads like confirmation."""
     with pytest.raises(typer.Exit) as exc_info:
         if helper == "unwatch_helper":

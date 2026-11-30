@@ -37,7 +37,7 @@
 CodeGraphContext (CGC) transforms source code repositories into a **queryable graph database**, then exposes that graph through:
 
 - **MCP Server** — JSON-RPC over stdio, consumed by AI IDE assistants (Cursor, Claude Desktop, Windsurf, etc.)
-- **CLI** (`cgc`) — Typer-based command suite for indexing, querying, bundling, and managing contexts
+- **CLI** (`cdr`) — Typer-based command suite for indexing, querying, bundling, and managing contexts
 - **Viz Server** — FastAPI server serving the built React visualization
 - **Website** — Vite + React SPA with in-browser Tree-sitter parsing and graph visualization (https://codegraphcontext.vercel.app/)
 
@@ -239,9 +239,9 @@ classDiagram
 graph LR
     subgraph Developer Machine
         IDE_App["AI IDE<br/>(Cursor / Claude)"]
-        CGC_MCP["cgc mcp start<br/>(MCP Server Process)"]
-        CGC_CLI["cgc commands<br/>(CLI Process)"]
-        CGC_VIZ["cgc visualize<br/>(Viz Server)"]
+        CGC_MCP["cdr mcp start<br/>(MCP Server Process)"]
+        CGC_CLI["cdr commands<br/>(CLI Process)"]
+        CGC_VIZ["cdr visualize<br/>(Viz Server)"]
         
         subgraph "Embedded DB (default)"
             FalkorLite["FalkorDB Lite<br/>~/.codegraphcontext/db/falkordb/"]
@@ -345,7 +345,7 @@ stateDiagram-v2
 The CLI is organized into **subcommand groups** using Typer:
 
 ```
-cgc
+cdr
 ├── index <path>              # Index a repository
 ├── list / ls                 # List indexed repos
 ├── delete / rm <repo>        # Delete from graph
@@ -437,7 +437,7 @@ cgc
 │                                                          │
 │  Selection Priority:                                     │
 │  1. CGC_RUNTIME_DB_TYPE env (CLI --database flag)        │
-│  2. DEFAULT_DATABASE env (cgc config db)                 │
+│  2. DEFAULT_DATABASE env (cdr config db)                 │
 │  3. Implicit auto-detection:                             │
 │     a. FALKORDB_HOST set → FalkorDB Remote               │
 │     b. Unix + Py3.12+ → FalkorDB Lite                   │
@@ -709,7 +709,7 @@ Handlers sit between the MCP Server/CLI and the core tools. They handle argument
 ┌────────────────────────────────────────────────────────────┐
 │                   Bundle System                             │
 │                                                            │
-│  EXPORT: cgc bundle export                                 │
+│  EXPORT: cdr bundle export                                 │
 │  ┌─────────────────────────────────────┐                   │
 │  │ CGCBundle.export()                  │                   │
 │  │ core/cgc_bundle.py (858 lines)     │                   │
@@ -720,7 +720,7 @@ Handlers sit between the MCP Server/CLI and the core tools. They handle argument
 │  │ 4. Include metadata.json            │                   │
 │  └─────────────────────────────────────┘                   │
 │                                                            │
-│  IMPORT: cgc bundle import / cgc load                      │
+│  IMPORT: cdr bundle import / cdr load                      │
 │  ┌─────────────────────────────────────┐                   │
 │  │ CGCBundle.import()                  │                   │
 │  │                                     │                   │
@@ -729,7 +729,7 @@ Handlers sit between the MCP Server/CLI and the core tools. They handle argument
 │  │ 3. Merge nodes + edges into DB      │                   │
 │  └─────────────────────────────────────┘                   │
 │                                                            │
-│  REGISTRY: cgc registry list/search/download               │
+│  REGISTRY: cdr registry list/search/download               │
 │  ┌─────────────────────────────────────┐                   │
 │  │ BundleRegistry                      │                   │
 │  │ core/bundle_registry.py (182 lines)│                   │
@@ -790,7 +790,7 @@ Handlers sit between the MCP Server/CLI and the core tools. They handle argument
 │  GET /api/graph  → Cypher proxy → JSON response   │
 │  GET /*          → static file fallback            │
 │                                                   │
-│  Launched via: cgc visualize / cgc v               │
+│  Launched via: cdr visualize / cdr v               │
 │  Opens browser to: http://localhost:PORT           │
 │                                                   │
 │  The static dist/ is the built CodeGraphViewer     │
@@ -1389,7 +1389,7 @@ CodeGraphContext/
 | 36 | CI/CD (GitHub Actions) | `.github/workflows/` | Active |
 | 37 | Multi-language README | 5 translations | Stable |
 | 38 | MkDocs documentation site | `docs/` | Partial |
-| 39 | `cgc doctor` health check | `cli/main.py` | Stable |
+| 39 | `cdr doctor` health check | `cli/main.py` | Stable |
 | 40 | LLM system prompt for graph-aware AI | `prompts.py` | Stable |
 
 ### Partially Implemented / Stubbed
@@ -1490,7 +1490,7 @@ CodeGraphContext/
 |---|---------------|--------|--------|
 | R11 | **Add SSE/WebSocket transport** option for MCP (alongside stdio) for remote/multi-client scenarios | High | Flexibility |
 | R12 | **Bundle versioning** — include schema version in `.cgc` files for forward compatibility | Low | Durability |
-| R13 | **Add `cgc bundle validate`** as a public CLI command | Low | User convenience |
+| R13 | **Add `cdr bundle validate`** as a public CLI command | Low | User convenience |
 | R14 | **Deduplicate C++ test files** | Low | Code hygiene |
 | R15 | **Add HTML/CSS/SQL parsers** using existing Tree-sitter infrastructure | Medium | Language coverage |
 

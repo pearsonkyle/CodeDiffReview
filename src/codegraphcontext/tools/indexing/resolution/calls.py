@@ -19,7 +19,7 @@ def import_path_in_candidate(import_name: str, candidate_path: str, repo_root: O
     Tested on the candidate's path **from its repository directory down**:
     relative to the root's *parent*, so the repository directory's own name
     stays in (``mypkg/adapters.py`` when the indexed root is the package dir
-    ``…/site-packages/mypkg`` — ``add_package_to_graph`` and ``cgc index
+    ``…/site-packages/mypkg`` — ``add_package_to_graph`` and ``cdr index
     src/mypkg`` index exactly that — still matches ``import mypkg.adapters``),
     while everything above it is cut. Against the absolute path the test also
     saw the checkout location, so resolution depended on where the repository

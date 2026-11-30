@@ -90,20 +90,20 @@ Once the parser is registered, verify graph extraction using sample source files
 
 1. **Index a test codebase**:
    ```bash
-   cgc index ./tests/fixtures/sample_ts_project/ --force
+   cdr index ./tests/fixtures/sample_ts_project/ --force
    ```
 2. **Execute verification queries using Cypher**:
    - Verify files are parsed:
      ```bash
-     cgc query "MATCH (f:File) RETURN f.path, f.language"
+     cdr query "MATCH (f:File) RETURN f.path, f.language"
      ```
    - Verify functions are identified:
      ```bash
-     cgc query "MATCH (f:File)-[:CONTAINS]->(fn:Function) RETURN f.path, fn.name"
+     cdr query "MATCH (f:File)-[:CONTAINS]->(fn:Function) RETURN f.path, fn.name"
      ```
    - Verify caller links:
      ```bash
-     cgc query "MATCH (caller:Function)-[:CALLS]->(callee:Function) RETURN caller.name, callee.name"
+     cdr query "MATCH (caller:Function)-[:CALLS]->(callee:Function) RETURN caller.name, callee.name"
      ```
 
 ### Emacs Lisp smoke check
@@ -185,9 +185,9 @@ A future semantic indexer could reuse those heuristics in a dedicated batch wrap
 The `hcl` grammar ships with every `tree-sitter-language-pack` release in the declared range.
 
 ```bash
-cgc index ./tests/fixtures/sample_projects/sample_project_hcl --force
-cgc query "MATCH (c:Class) WHERE c.lang = 'hcl' RETURN c.name, c.node_type"
-cgc query "MATCH (f:File)-[:IMPORTS]->(m:Module) RETURN f.relative_path, m.name"
+cdr index ./tests/fixtures/sample_projects/sample_project_hcl --force
+cdr query "MATCH (c:Class) WHERE c.lang = 'hcl' RETURN c.name, c.node_type"
+cdr query "MATCH (f:File)-[:IMPORTS]->(m:Module) RETURN f.relative_path, m.name"
 ```
 
 Expect blocks under their Terraform address (`aws_s3_bucket.artifacts`,

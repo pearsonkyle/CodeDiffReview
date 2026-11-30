@@ -1,9 +1,9 @@
-"""Text-mode `cgc analyze` must print its product on stdout.
+"""Text-mode `cdr analyze` must print its product on stdout.
 
 The stderr console in `cli/main.py` is right for prompts and diagnostics, but it
-also carried every `analyze` result table, so `cgc analyze callers f > out.txt`
-captured only the init chatter. `cgc stats` (via the `cli_helpers` console) and
-`cgc diagram` already put their product on stdout; this locks `analyze` to the
+also carried every `analyze` result table, so `cdr analyze callers f > out.txt`
+captured only the init chatter. `cdr stats` (via the `cli_helpers` console) and
+`cdr diagram` already put their product on stdout; this locks `analyze` to the
 same contract, and keeps argument-validation errors off stdout.
 """
 import os

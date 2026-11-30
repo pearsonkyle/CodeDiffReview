@@ -1,7 +1,7 @@
-"""Text-mode `cgc find` must print its product on stdout.
+"""Text-mode `cdr find` must print its product on stdout.
 
 `analyze` was moved to a stdout console, but the seven `find` subcommands still
-carry their result tables on the stderr console, so `cgc find name busy > out.txt`
+carry their result tables on the stderr console, so `cdr find name busy > out.txt`
 captures the init chatter and loses the matches. This locks `find` to the same
 contract as `analyze`, `stats` and `diagram`, and keeps environment diagnostics
 and argument-validation errors off stdout.

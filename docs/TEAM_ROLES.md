@@ -22,7 +22,7 @@ This document defines the strict boundaries for assigning GitHub issues, PRs, an
 **The Rule:** If it involves LLMs, embeddings, or prompt engineering, it goes here.
 *   **Local LLMs:** Integrating Ollama or local model inference.
 *   **Graph RAG:** Generating vector embeddings, storing them in vector indices, and writing hybrid search pipelines.
-*   **Semantic Features:** AI-guided function summarization and natural language querying (`cgc ask`).
+*   **Semantic Features:** AI-guided function summarization and natural language querying (`cdr ask`).
 
 ## 🌐 4. WebDevs (Frontend & UI/UX)
 **The Rule:** If it lives in the browser and uses React, TypeScript, or visualizations, it goes here.

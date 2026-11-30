@@ -11,7 +11,7 @@ CGC includes an interactive wizard that detects supported IDEs and applications 
 Run the wizard from your terminal:
 
 ```bash
-cgc mcp setup
+cdr mcp setup
 ```
 
 The wizard will locate configuration files for Claude Desktop, Cursor, and other compatible environments, and request permission to add CodeGraphContext as a local tool provider.
@@ -38,7 +38,7 @@ Add the following key under the `mcpServers` object:
 {
   "mcpServers": {
     "codegraphcontext": {
-      "command": "cgc",
+      "command": "cdr",
       "args": ["mcp", "start"]
     }
   }
@@ -58,7 +58,7 @@ Cursor supports local MCP servers via direct process execution:
 3. Fill in the fields:
    - **Name**: `CodeGraphContext`
    - **Type**: `command`
-   - **Command**: `cgc mcp start`
+   - **Command**: `cdr mcp start`
 4. Click **Save**.
 
 ---
@@ -69,10 +69,10 @@ OpenCode manages MCP in its own UI. Follow the vendor's guide at [OpenCode MCP s
 
 Use the following configuration details:
 - **Type**: `stdio`
-- **Command**: `cgc`
+- **Command**: `cdr`
 - **Arguments**: `mcp start`
 
-*Note: Ensure your database credentials and configurations match what `cgc mcp setup` generated (usually in `~/.codegraphcontext/.env`).*
+*Note: Ensure your database credentials and configurations match what `cdr mcp setup` generated (usually in `~/.codegraphcontext/.env`).*
 
 ---
 
@@ -87,7 +87,7 @@ If you use VS Code with the [Continue.dev](https://continue.dev) plugin:
 {
   "mcp": {
     "codegraphcontext": {
-      "command": "cgc",
+      "command": "cdr",
       "args": ["mcp", "start"]
     }
   }
@@ -112,6 +112,6 @@ You can verify it by prompting the assistant:
 ## 4. Connection Troubleshooting
 
 If the tools do not load:
-1. **Command Resolution**: Verify that the `cgc` command is present in your system's global `PATH`. If you installed via a virtual environment, use the absolute path to the executable (e.g., `/usr/local/bin/cgc` or `/home/user/.local/bin/cgc`).
-2. **Process Integrity**: Test starting the server manually in your shell by running `cgc mcp start`. It should listen on standard input/output (stdin/stdout) for JSON-RPC messages and not exit immediately.
-3. **Database Selection**: Ensure your default database is configured and has indexed data. Run `cgc doctor` to verify configuration.
+1. **Command Resolution**: Verify that the `cdr` command is present in your system's global `PATH`. If you installed via a virtual environment, use the absolute path to the executable (e.g., `/usr/local/bin/cgc` or `/home/user/.local/bin/cgc`).
+2. **Process Integrity**: Test starting the server manually in your shell by running `cdr mcp start`. It should listen on standard input/output (stdin/stdout) for JSON-RPC messages and not exit immediately.
+3. **Database Selection**: Ensure your default database is configured and has indexed data. Run `cdr doctor` to verify configuration.

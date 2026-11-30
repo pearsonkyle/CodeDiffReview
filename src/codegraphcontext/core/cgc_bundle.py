@@ -996,12 +996,12 @@ class CGCBundle:
 
 Load this bundle with:
 ```bash
-cgc load <bundle-file>.cgc
+cdr load <bundle-file>.cgc
 ```
 
 Or import into existing graph:
 ```bash
-cgc import <bundle-file>.cgc
+cdr import <bundle-file>.cgc
 ```
 """
         

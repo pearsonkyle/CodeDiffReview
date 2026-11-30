@@ -38,7 +38,7 @@ Enable verbose debug logs during execution by setting the environment variables:
 ```bash
 export DEBUG_LOGS=true          # developer/troubleshooting logs
 export ENABLE_APP_LOGS=DEBUG    # application log level (default: CRITICAL)
-cgc index
+cdr index
 ```
 
 `LIBRARY_LOG_LEVEL` controls the verbosity of third-party libraries (neo4j,

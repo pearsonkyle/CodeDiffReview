@@ -9,7 +9,7 @@ CodeGraphContext (CGC) can run locally with an embedded graph engine or connect 
 1. **The Ingestion Engine**: The core Python package responsible for scanning source directories, running Tree-sitter and SCIP syntax parsers, and linking references.
 2. **The Graph Storage Layer**: The database backend containing nodes and edges representing code entities and their interactions.
 3. **The Interface Clients**:
-    - **CLI (`cgc`)**: Terminal interface used for managing indices, running analytical searches, and system diagnostics.
+    - **CLI (`cdr`)**: Terminal interface used for managing indices, running analytical searches, and system diagnostics.
     - **MCP Server**: Gateway enabling Model Context Protocol communication for IDEs and AI assistants.
 
 ---

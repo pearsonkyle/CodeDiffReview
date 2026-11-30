@@ -1,6 +1,6 @@
 # 🔍 CodeDiffReview
 
-**CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) (MIT) that adds graph-backed diff review and repository maps:** [`cgc explain-diff`](#-explain-a-diff-or-merge-request) and [`cgc map`](#️-map-the-repository). The command, the Python package and everything below are CodeGraphContext's, so its docs and links still apply.
+**CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) (MIT) that adds graph-backed diff review and repository maps:** [`cdr explain-diff`](#-explain-a-diff-or-merge-request) and [`cdr map`](#️-map-the-repository). The command, the Python package and everything below are CodeGraphContext's, so its docs and links still apply.
 
 ---
 
@@ -108,12 +108,12 @@ A powerful **MCP server** and **CLI toolkit** that indexes local code into a gra
 ![Using the MCP server](https://github.com/CodeGraphContext/CodeGraphContext/blob/main/images/Usecase.gif)
 
 ### 🔍 Explain a diff or merge request
-> `cgc explain-diff` reads a commit, a branch range or your uncommitted work and explains it with the graph: what changed at the symbol level, who calls it from outside the diff, what may break, and which order to read it in. No LLM is involved.
+> `cdr explain-diff` reads a commit, a branch range or your uncommitted work and explains it with the graph: what changed at the symbol level, who calls it from outside the diff, what may break, and which order to read it in. No LLM is involved.
 
 ```bash
-cgc explain-diff                         # uncommitted work
-cgc explain-diff main..HEAD -f markdown  # paste into a PR or MR description
-cgc explain-diff HEAD -f html -o review.html
+cdr explain-diff                         # uncommitted work
+cdr explain-diff main..HEAD -f markdown  # paste into a PR or MR description
+cdr explain-diff HEAD -f html -o review.html
 ```
 
 ![Scrolling through a diff explanation: five headline numbers, a treemap of every indexed file with the changed files lit amber and their callers violet, then who calls what changed, the reading order and the independent changes](images/cgc-explain-diff-demo.gif)
@@ -137,7 +137,7 @@ What it reports:
 The same explanation is available to AI assistants as the `explain_diff` MCP tool (JSON or Markdown).
 
 ### 🗺️ Map the repository
-> `cgc map --open` writes one self-contained HTML file with two views of an indexed repository.
+> `cdr map --open` writes one self-contained HTML file with two views of an indexed repository.
 
 The **architecture map** groups files by directory and joins areas whose code calls each other. Click a file to light up every file that calls into it, zoom in to read the smaller areas, and drag to move around:
 
@@ -147,7 +147,7 @@ The **complexity map** nests folders as discs, sizes files by lines and colours 
 
 ![Complexity map: nested discs per folder, files coloured from simple to very high cyclomatic complexity, with a side panel of the most complex functions and hotspots](images/cgc-map-complexity.png)
 
-The map draws the code you ship. Test fixtures, vendored, generated, example and build folders are left out; `cgc map --all` draws them too.
+The map draws the code you ship. Test fixtures, vendored, generated, example and build folders are left out; `cdr map --all` draws them too.
 
 Both pages work on phones and tablets. The maps zoom with a pinch or the + and − buttons, a tap names a file, the treemap switches to a portrait layout, and the caller diagram becomes a list:
 
@@ -230,7 +230,7 @@ flowchart LR
 -   **Code Indexing:** Analyzes code and builds a knowledge graph of its components.
 -   **Relationship Analysis:** Query for callers, callees, class hierarchies, call chains and more.
 -   **Pre-indexed Bundles:** Load famous repositories instantly with `.cgc` bundles - no indexing required! ([Learn more](docs/docs/guides/bundles.md))
--   **Live File Watching:** Watch directories for changes and automatically update the graph in real-time (`cgc watch`).
+-   **Live File Watching:** Watch directories for changes and automatically update the graph in real-time (`cdr watch`).
 -   **Interactive Setup:** A user-friendly command-line wizard for easy setup.
 -   **Dual Mode:** Works as a standalone **CLI toolkit** for developers and as an **MCP server** for AI agents.
 -   **Multi-Language Support:** Parsers for the [languages and formats listed below](#supported-programming-languages), with coverage that varies by language.
@@ -301,7 +301,7 @@ CodeGraphContext supports multiple graph database backends to suit your environm
 
 | Feature | KuzuDB | LadybugDB | FalkorDB Lite | Neo4j / Nornic DB |
 | :--- | :--- | :--- | :--- | :--- |
-| **Typical default** | Cross-platform fallback when FalkorDB Lite is unavailable | Optional embedded backend | **Default on Unix** (Python 3.12+, when `falkordblite` is installed) | When explicitly configured via `cgc config db` |
+| **Typical default** | Cross-platform fallback when FalkorDB Lite is unavailable | Optional embedded backend | **Default on Unix** (Python 3.12+, when `falkordblite` is installed) | When explicitly configured via `cdr config db` |
 | **Setup** | Zero-config / Embedded | Zero-config / Embedded | Zero-config / In-process | Docker / External |
 | **Platform** | **All (Windows Native, macOS, Linux)** | **All (Windows Native, macOS, Linux)** | Unix-only (Linux/macOS/WSL) | All Platforms |
 | **Use Case** | Desktop, IDE, Local development | Custom research projects | Specialized Unix development | Enterprise, Massive graphs |
@@ -396,17 +396,17 @@ pip install -e ".[dev]"
 Then verify the install and try the local commands:
 
 ```bash
-cgc --help
-cgc doctor
-cgc index .
-cgc analyze callers main
+cdr --help
+cdr doctor
+cdr index .
+cdr analyze callers main
 ```
 
 For MCP server work, finish the setup with:
 
 ```bash
-cgc mcp setup
-cgc mcp start
+cdr mcp setup
+cdr mcp start
 ```
 
 If you are only installing the published package, `pip install codegraphcontext` is enough. If you are developing parser-heavy features and want the optional parsing extras too, install with `pip install -e ".[dev,parsing]"`.
@@ -423,11 +423,11 @@ Run CodeGraphContext without installing Python — pull the image and start inde
 docker pull codegraphcontext/codegraphcontext:latest
 
 # Index your current directory
-docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cgc index .
+docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cdr index .
 
 # List indexed repos
 docker run --rm -v cgc-data:/home/cgc/.codegraphcontext \
-    codegraphcontext/codegraphcontext cgc list
+    codegraphcontext/codegraphcontext cdr list
 
 # Interactive shell
 docker run -it --rm -v "$(pwd):/workspace" \
@@ -442,7 +442,7 @@ git clone https://github.com/CodeGraphContext/CodeGraphContext.git
 cd CodeGraphContext
 
 # Start with embedded DB
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 
 # Start with external FalkorDB
 docker compose --profile falkordb up -d

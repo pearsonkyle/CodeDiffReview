@@ -1,7 +1,7 @@
 // Layout and interaction checks for the HTML reports, at phone, tablet and desktop sizes.
 //
-//   cgc map -r . -o /tmp/map.html
-//   cgc explain-diff <big-range> -f html -o /tmp/diff.html
+//   cdr map -r . -o /tmp/map.html
+//   cdr explain-diff <big-range> -f html -o /tmp/diff.html
 //   node scripts/visuals/check_layout.js /tmp/map.html /tmp/diff.html
 //
 // Fails (exit 1) on horizontal overflow, a control covered by something else,

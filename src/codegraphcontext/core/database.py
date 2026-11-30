@@ -211,9 +211,9 @@ class DatabaseManager:
         return (
             f"Neo4j credentials not configured: {missing_block}.\n"
             "Run:\n"
-            "  cgc config set NEO4J_URI bolt://localhost:7687\n"
-            "  cgc config set NEO4J_USERNAME neo4j\n"
-            "  cgc config set NEO4J_PASSWORD <your-password>"
+            "  cdr config set NEO4J_URI bolt://localhost:7687\n"
+            "  cdr config set NEO4J_USERNAME neo4j\n"
+            "  cdr config set NEO4J_PASSWORD <your-password>"
         )
 
     @staticmethod

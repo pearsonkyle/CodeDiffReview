@@ -131,7 +131,7 @@ class TestBackwardCompatibility:
     def test_default_behavior_unchanged(self):
         """Test that default behavior matches original (warnings + attempts)."""
         # When SKIP_EXTERNAL_RESOLUTION is not set or is "false",
-        # behavior should match original cgc behavior
+        # behavior should match original cdr behavior
         
         value = get_config_value("SKIP_EXTERNAL_RESOLUTION")
         assert value.lower() == "false"

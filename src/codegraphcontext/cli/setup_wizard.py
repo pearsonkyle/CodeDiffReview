@@ -98,11 +98,11 @@ def _save_neo4j_credentials(creds):
     console.print("\n[bold green]✅ Neo4j setup complete![/bold green]")
     console.print(f"[cyan]📝 Credentials saved to ~/.codegraphcontext/.env[/cyan]")
     console.print(f"[cyan]🔧 Default database set to 'neo4j'[/cyan]")
-    console.print("\n[dim]You can now use cgc commands with Neo4j:[/dim]")
-    console.print("[dim]  • cgc index .          - Index your code[/dim]")
-    console.print("[dim]  • cgc find function    - Search your codebase[/dim]")
-    console.print("\n[dim]To use cgc as an MCP server in your IDE, run:[/dim]")
-    console.print("[dim]  cgc mcp setup[/dim]")
+    console.print("\n[dim]You can now use cdr commands with Neo4j:[/dim]")
+    console.print("[dim]  • cdr index .          - Index your code[/dim]")
+    console.print("[dim]  • cdr find function    - Search your codebase[/dim]")
+    console.print("\n[dim]To use cdr as an MCP server in your IDE, run:[/dim]")
+    console.print("[dim]  cdr mcp setup[/dim]")
 
 
 def _validate_neo4j_credentials(creds):
@@ -138,7 +138,7 @@ def _validate_neo4j_credentials(creds):
 
 def _generate_mcp_json(creds):
     """Generates and prints the MCP JSON configuration."""
-    cgc_path = shutil.which("cgc")
+    cgc_path = shutil.which("cdr") or shutil.which("cgc")
     pipx_path = shutil.which("pipx")
 
     if cgc_path:
@@ -341,7 +341,7 @@ def _configure_goose(mcp_config):
             cgc_config = mcp_config["mcpServers"]["CodeGraphContext"]
             
             # Ensure args are in list format before writing Goose configuration
-            cmd = cgc_config.get("command", "cgc")
+            cmd = cgc_config.get("command", "cdr")
             raw_args = cgc_config.get("args")
 
             if raw_args is None:
@@ -422,7 +422,7 @@ def _configure_ide(mcp_config):
         _print_opencode_mcp_instructions(mcp_config)
         console.print(
             "\n[green]When you have pasted this into OpenCode, reload MCP and run "
-            "`cgc mcp start` from a terminal to verify the server starts cleanly.[/green]"
+            "`cdr mcp start` from a terminal to verify the server starts cleanly.[/green]"
         )
         return
 
@@ -597,7 +597,7 @@ def _configure_ide(mcp_config):
 
 
 def get_project_root() -> Path:
-    """Always return the directory where the user runs `cgc` (CWD)."""
+    """Always return the directory where the user runs `cdr` (CWD)."""
     return Path.cwd()
 
 def run_command(command, console, shell=False, check=True, input_text=None):
@@ -711,7 +711,7 @@ def configure_mcp_client():
         env_vars[key] = value
     
     # Generate MCP configuration
-    cgc_path = shutil.which("cgc")
+    cgc_path = shutil.which("cdr") or shutil.which("cgc")
     pipx_path = shutil.which("pipx")
 
     if cgc_path:
@@ -777,8 +777,8 @@ def configure_mcp_client():
     _configure_ide(mcp_config)
     
     console.print("\n[bold green]✅ MCP Client configuration complete![/bold green]")
-    console.print("[cyan]You can now run 'cgc mcp start' to launch the server.[/cyan]")
-    console.print("[yellow]💡 Tip: To update MCP config after changing settings, re-run 'cgc mcp setup'[/yellow]\n")
+    console.print("[cyan]You can now run 'cdr mcp start' to launch the server.[/cyan]")
+    console.print("[yellow]💡 Tip: To update MCP config after changing settings, re-run 'cdr mcp setup'[/yellow]\n")
 
 
 def find_latest_neo4j_creds_file():

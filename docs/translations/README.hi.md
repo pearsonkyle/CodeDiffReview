@@ -142,7 +142,7 @@ flowchart LR
 - **कोड इंडेक्सिंग:** कोड का विश्लेषण करता है और उसके घटकों का नॉलेज ग्राफ़ बनाता है।
 - **संबंध विश्लेषण:** callers, callees, क्लास हायरार्की, कॉल चेन्स आदि की क्वेरी करें।
 - **पहले से इंडेक्स किए गए बंडल:** `.cgc` बंडल से प्रसिद्ध रिपॉज़िटरी तुरंत लोड करें, इंडेक्सिंग की ज़रूरत नहीं! ([और जानें](https://github.com/CodeGraphContext/CodeGraphContext/blob/main/docs/docs/guides/bundles.md))
-- **लाइव फ़ाइल वॉचिंग:** डायरेक्टरी में बदलावों पर नज़र रखें और ग्राफ़ को रियल-टाइम में अपने-आप अपडेट करें (`cgc watch`)।
+- **लाइव फ़ाइल वॉचिंग:** डायरेक्टरी में बदलावों पर नज़र रखें और ग्राफ़ को रियल-टाइम में अपने-आप अपडेट करें (`cdr watch`)।
 - **इंटरैक्टिव सेटअप:** आसान सेटअप के लिए यूज़र-फ्रेंडली कमांड-लाइन विज़ार्ड।
 - **दोहरा मोड:** डेवलपर्स के लिए स्टैंडअलोन **CLI टूलकिट** और AI एजेंट्स के लिए **MCP सर्वर**, दोनों रूपों में काम करता है।
 - **बहु-भाषा समर्थन:** 23 प्रोग्रामिंग भाषाओं के लिए पूर्ण समर्थन।
@@ -205,7 +205,7 @@ CodeGraphContext आपके वातावरण के अनुसार �
 
 | विशेषता             | KuzuDB                                                    | LadybugDB                              | FalkorDB Lite                                                        | Neo4j / Nornic DB                              |
 |:--------------------|:----------------------------------------------------------|:---------------------------------------|:---------------------------------------------------------------------|:-----------------------------------------------|
-| **सामान्य डिफ़ॉल्ट**  | FalkorDB Lite उपलब्ध न होने पर क्रॉस-प्लेटफ़ॉर्म फ़ॉलबैक         | वैकल्पिक एम्बेडेड बैकएंड                  | **Unix पर डिफ़ॉल्ट** (Python 3.12+, `falkordblite` इंस्टॉल होने पर)        | जब `cgc config db` से स्पष्ट रूप से चुना जाए        |
+| **सामान्य डिफ़ॉल्ट**  | FalkorDB Lite उपलब्ध न होने पर क्रॉस-प्लेटफ़ॉर्म फ़ॉलबैक         | वैकल्पिक एम्बेडेड बैकएंड                  | **Unix पर डिफ़ॉल्ट** (Python 3.12+, `falkordblite` इंस्टॉल होने पर)        | जब `cdr config db` से स्पष्ट रूप से चुना जाए        |
 | **सेटअप**           | ज़ीरो-कॉन्फ़िग / एम्बेडेड                                        | ज़ीरो-कॉन्फ़िग / एम्बेडेड                      | ज़ीरो-कॉन्फ़िग / इन-प्रोसेस                                                | Docker / बाहरी                                  |
 | **प्लेटफ़ॉर्म**        | **सभी (Windows नेटिव, macOS, Linux)**                         | **सभी (Windows नेटिव, macOS, Linux)**      | केवल Unix (Linux/macOS/WSL)                                          | सभी प्लेटफ़ॉर्म                                   |
 | **उपयोग**           | डेस्कटॉप, IDE, लोकल डेवलपमेंट                                  | कस्टम रिसर्च प्रोजेक्ट्स                      | विशिष्ट Unix डेवलपमेंट                                                  | एंटरप्राइज़, बहुत बड़े ग्राफ़                        |
@@ -301,17 +301,17 @@ pip install -e ".[dev]"
 फिर इंस्टॉलेशन जाँचें और लोकल कमांड आज़माएँ:
 
 ```bash
-cgc --help
-cgc doctor
-cgc index .
-cgc analyze callers main
+cdr --help
+cdr doctor
+cdr index .
+cdr analyze callers main
 ```
 
 MCP सर्वर पर काम करने के लिए, सेटअप को इस तरह पूरा करें:
 
 ```bash
-cgc mcp setup
-cgc mcp start
+cdr mcp setup
+cdr mcp start
 ```
 
 अगर आप केवल प्रकाशित पैकेज इस्तेमाल कर रहे हैं, तो `pip install codegraphcontext` काफ़ी है। अगर आप पार्सर-आधारित फ़ीचर्स विकसित कर रहे हैं और वैकल्पिक parsing extras भी चाहते हैं, तो `pip install -e ".[dev,parsing]"` से इंस्टॉल करें।
@@ -329,11 +329,11 @@ Python इंस्टॉल किए बिना CodeGraphContext चला�
 docker pull codegraphcontext/codegraphcontext:latest
 
 # Index your current directory
-docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cgc index .
+docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cdr index .
 
 # List indexed repos
 docker run --rm -v cgc-data:/home/cgc/.codegraphcontext \
-    codegraphcontext/codegraphcontext cgc list
+    codegraphcontext/codegraphcontext cdr list
 
 # Interactive shell
 docker run -it --rm -v "$(pwd):/workspace" \
@@ -349,7 +349,7 @@ git clone https://github.com/CodeGraphContext/CodeGraphContext.git
 cd CodeGraphContext
 
 # Start with embedded DB
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 
 # Start with external FalkorDB
 docker compose --profile falkordb up -d

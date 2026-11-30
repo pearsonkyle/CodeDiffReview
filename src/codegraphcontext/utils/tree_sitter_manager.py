@@ -321,7 +321,7 @@ def create_parser(lang: str) -> Parser:
 
 # Serialises query construction and execution across threads.
 #
-# `cgc index` runs parsers on a thread pool, and building a `Query` / running a
+# `cdr index` runs parsers on a thread pool, and building a `Query` / running a
 # `QueryCursor` concurrently on different languages crashes the native
 # extension — a hard `Fatal Python error: Segmentation fault`, not a Python
 # exception, so nothing above can catch or retry it (#1370). Reported

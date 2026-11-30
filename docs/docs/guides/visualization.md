@@ -9,7 +9,7 @@ Visualizing your code graph helps identify complex call paths, cyclical dependen
 Start the local visualization server using the `visualize` command:
 
 ```bash
-cgc visualize
+cdr visualize
 ```
 
 By default, this command:
@@ -22,10 +22,10 @@ Specify a custom port or target repository path when starting the server:
 
 ```bash
 # Run server on port 9000 for a specific repository
-cgc visualize --repo ~/projects/my-api --port 9000
+cdr visualize --repo ~/projects/my-api --port 9000
 
 # Use a specific named context database
-cgc visualize --context StagingGraph
+cdr visualize --context StagingGraph
 ```
 
 ---
@@ -46,7 +46,7 @@ an OpenAI-compatible gateway. Set your key before starting the server:
 
 ```bash
 export API_ROUTE_API_KEY="your-api-route-key"
-cgc visualize
+cdr visualize
 ```
 
 The default endpoint is `https://global.api-route.com/v1` and the default model
@@ -67,7 +67,7 @@ Set your key before starting the server:
 
 ```bash
 export STANDARDCOMPUTE_API_KEY="your-standard-compute-key"
-cgc visualize
+cdr visualize
 ```
 
 The default endpoint is `https://api.stdcmpt.com/v1` and the default model is
@@ -91,7 +91,7 @@ Set your key before starting the server:
 
 ```bash
 export RUNCRATE_API_KEY="your-runcrate-key"
-cgc visualize
+cdr visualize
 ```
 
 The default endpoint is `https://api.runcrate.ai/v1` and the default model is

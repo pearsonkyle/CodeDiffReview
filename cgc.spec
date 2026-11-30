@@ -304,7 +304,7 @@ exe = EXE(
     a.zipfiles,
     a.datas,
     [],
-    name='cgc',
+    name='cdr',
     debug=False,
     bootloader_ignore_signals=False,
     strip=not is_win,  # strip fails on windows often

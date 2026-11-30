@@ -173,7 +173,7 @@ flowchart LR
 -   **代码索引:** 分析代码并构建其组件的知识图谱。
 -   **关系分析:** 查询调用者、被调用者、类层次结构、调用链等。
 -   **预索引包:** 使用 `.cgc` 包即时加载知名仓库 - 无需索引！([了解更多](../../docs/docs/guides/bundles.md))
--   **实时文件监控:** 监控目录更改并实时自动更新代码图 (`cgc watch`)。
+-   **实时文件监控:** 监控目录更改并实时自动更新代码图 (`cdr watch`)。
 -   **交互式设置:** 用户友好的命令行向导，轻松完成设置。
 -   **双重模式:** 既可以作为开发者的独立 **CLI 工具包**，也可以作为 AI 智能体的 **MCP 服务端**。
 -   **多语言支持:** 全面支持 23 种编程语言。
@@ -234,7 +234,7 @@ CodeGraphContext 支持多种图数据库后端以适应你的环境：
 
 | 特性 | KuzuDB | LadybugDB | FalkorDB Lite | Neo4j / Nornic DB |
 | :--- | :--- | :--- | :--- | :--- |
-| **典型默认值** | FalkorDB Lite 不可用时的跨平台回退方案 | 可选嵌入式后端 | **Unix 上的默认值**（Python 3.12+，且已安装 `falkordblite` 时） | 通过 `cgc config db` 显式配置时 |
+| **典型默认值** | FalkorDB Lite 不可用时的跨平台回退方案 | 可选嵌入式后端 | **Unix 上的默认值**（Python 3.12+，且已安装 `falkordblite` 时） | 通过 `cdr config db` 显式配置时 |
 | **设置** | 零配置 / 嵌入式 | 零配置 / 嵌入式 | 零配置 / 进程内 | Docker / 外部 |
 | **平台** | **所有平台（Windows 原生、macOS、Linux）** | **所有平台（Windows 原生、macOS、Linux）** | 仅限 Unix（Linux/macOS/WSL） | 所有平台 |
 | **用例** | 桌面、IDE、本地开发 | 自定义研究项目 | 专门的 Unix 开发 | 企业、大规模图 |
@@ -328,17 +328,17 @@ pip install -e ".[dev]"
 然后验证安装并试用本地命令：
 
 ```bash
-cgc --help
-cgc doctor
-cgc index .
-cgc analyze callers main
+cdr --help
+cdr doctor
+cdr index .
+cdr analyze callers main
 ```
 
 如需进行 MCP 服务端开发，请完成以下设置：
 
 ```bash
-cgc mcp setup
-cgc mcp start
+cdr mcp setup
+cdr mcp start
 ```
 
 如果你只是安装已发布的包，`pip install codegraphcontext` 就足够了。如果你在开发解析器密集型功能，并且还需要可选的解析依赖，请使用 `pip install -e ".[dev,parsing]"` 安装。
@@ -355,11 +355,11 @@ cgc mcp start
 docker pull codegraphcontext/codegraphcontext:latest
 
 # 索引当前目录
-docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cgc index .
+docker run --rm -v "$(pwd):/workspace" codegraphcontext/codegraphcontext cdr index .
 
 # 列出已索引的仓库
 docker run --rm -v cgc-data:/home/cgc/.codegraphcontext \
-    codegraphcontext/codegraphcontext cgc list
+    codegraphcontext/codegraphcontext cdr list
 
 # 交互式 shell
 docker run -it --rm -v "$(pwd):/workspace" \
@@ -374,7 +374,7 @@ git clone https://github.com/CodeGraphContext/CodeGraphContext.git
 cd CodeGraphContext
 
 # 使用嵌入式数据库启动
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 
 # 使用外部 FalkorDB 启动
 docker compose --profile falkordb up -d

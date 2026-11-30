@@ -181,3 +181,27 @@ class TestSaveGraphHtml:
             result = save_graph_html(SAMPLE_NODES, SAMPLE_EDGES, output_path=output)
         assert os.path.exists(result)
         assert result.endswith(".html")
+
+class TestResponsivePage:
+    """The offline graph page works with touch and on any screen shape."""
+
+    def _html(self):
+        nodes = [{"id": "1", "label": "Function", "name": "f"}, {"id": "2", "label": "Class", "name": "C"}]
+        return render_html(build_graph_data(nodes, []))
+
+    def test_layout_is_a_flex_column_not_a_fixed_header_height(self):
+        html = self._html()
+        assert "calc(100vh - 48px)" not in html
+        assert "100dvh" in html
+
+    def test_touch_zoom_and_pan_controls(self):
+        html = self._html()
+        assert "pointerdown" in html and "touch-action: none" in html
+        for label in ("Zoom in", "Zoom out", "Fit"):
+            assert f'aria-label="{label}"' in html
+
+    def test_canvas_is_sharp_on_high_density_screens(self):
+        assert "devicePixelRatio" in self._html()
+
+    def test_no_inner_html(self):
+        assert "innerHTML" not in self._html()

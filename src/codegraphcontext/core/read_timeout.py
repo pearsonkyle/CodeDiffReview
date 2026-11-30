@@ -23,10 +23,10 @@ The ceiling *T* depends on the tool. ``server.handle_tool_call`` sets
 (``asyncio.to_thread`` copies the context), and ``read_driver`` reads it.
 :func:`codegraphcontext.utils.tool_limits.get_tool_query_timeout` resolves the
 value from the ``TOOL_QUERY_TIMEOUTS`` config. The read-only CLI commands go
-through ``read_driver`` as well: CodeFinder-backed ones (``cgc analyze …``,
-``cgc find …``), ``cgc query`` (the execute_cypher_query ceiling),
-``cgc stats`` (get_repository_stats), ``cgc export`` (export_diagram, via
-:func:`tool_scope`), the offline visualization and the ``cgc visualize`` web
+through ``read_driver`` as well: CodeFinder-backed ones (``cdr analyze …``,
+``cdr find …``), ``cdr query`` (the execute_cypher_query ceiling),
+``cdr stats`` (get_repository_stats), ``cdr export`` (export_diagram, via
+:func:`tool_scope`), the offline visualization and the ``cdr visualize`` web
 server; the others get the default. Commands that write (index, clean,
 bundle import) and connection probes do not
 (tests/unit/tools/test_read_paths_use_read_driver.py lists them). A ceiling
@@ -87,7 +87,7 @@ class ReadQueryTimeout(RuntimeError):
             f"Read query timed out: it exceeded the {timeout_s:g}s ceiling for {who} and the database "
             "aborted it. Narrow the query (pass repo_path or a file path, lower the depth) or raise the "
             "ceiling with the TOOL_QUERY_TIMEOUTS config key, e.g. "
-            f"cgc config set TOOL_QUERY_TIMEOUTS '{{\"{tool or 'default'}\": {int(timeout_s * 2)}}}' "
+            f"cdr config set TOOL_QUERY_TIMEOUTS '{{\"{tool or 'default'}\": {int(timeout_s * 2)}}}' "
             "(0 disables the ceiling)."
         )
 

@@ -1,4 +1,4 @@
-"""``cgc explain-diff`` and ``cgc map``: thin CLI wrappers over diff/ and viz/."""
+"""``cdr explain-diff`` and ``cdr map``: thin CLI wrappers over diff/ and viz/."""
 
 from __future__ import annotations
 
@@ -73,7 +73,7 @@ def run_explain_diff(
         Path(output).write_text(text, encoding="utf-8")
         console.print(f"[green]✓[/green] {result.headline()} Wrote {fmt} to [bold]{output}[/bold]")
     elif fmt == "html":
-        target = Path("cgc-diff.html")
+        target = Path("cdr-diff.html")
         target.write_text(text, encoding="utf-8")
         console.print(f"[green]✓[/green] {result.headline()} Wrote [bold]{target}[/bold]")
     else:
@@ -96,7 +96,7 @@ def run_map(
         except GitError:
             pass
     if graph_covers(db_manager, root) is None:
-        console.print(f"[red]{root} is not indexed.[/red] Run [bold]cgc index {root}[/bold] first.")
+        console.print(f"[red]{root} is not indexed.[/red] Run [bold]cdr index {root}[/bold] first.")
         return 1
     snapshot = GraphRepoSource(db_manager).collect(root)
     if not include_all:
@@ -107,7 +107,7 @@ def run_map(
     except (GitError, ValueError):
         label = root.name
     html = render_repo_map(snapshot, title=f"{label} · code map")
-    target = Path(output or "cgc-map.html")
+    target = Path(output or "cdr-map.html")
     target.write_text(html, encoding="utf-8")
     console.print(
         f"[green]✓[/green] Mapped {plural(len(snapshot.files), 'file')} and {plural(len(snapshot.links), 'call link')} to [bold]{target}[/bold]"

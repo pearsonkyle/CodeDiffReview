@@ -1,6 +1,6 @@
 # CI Integration
 
-`cgc analyze complexity` can act as a quality gate in CI (#1333): it has
+`cdr analyze complexity` can act as a quality gate in CI (#1333): it has
 machine-readable output on a clean stdout and an opt-in non-zero exit code.
 
 ## GitHub Actions example
@@ -9,8 +9,8 @@ machine-readable output on a clean stdout and an opt-in non-zero exit code.
 - name: Enforce complexity threshold
   run: |
     pip install codegraphcontext
-    cgc index .
-    cgc analyze complexity --threshold 10 --format json --fail-on-violations \
+    cdr index .
+    cdr analyze complexity --threshold 10 --format json --fail-on-violations \
       | tee complexity-report.json
   # --fail-on-violations exits 1 when any function exceeds the threshold → PR blocked
 
@@ -43,7 +43,7 @@ machine-readable output on a clean stdout and an opt-in non-zero exit code.
 Notes:
 
 - Progress/status chatter goes to **stderr**; stdout carries only the document,
-  so `cgc analyze complexity --format json | jq .` works.
+  so `cdr analyze complexity --format json | jq .` works.
 - In `json`/`csv` (or with `--fail-on-violations`), the full violation set is
   reported — the interactive display page size (`--limit`) does not truncate it.
 - Without `--fail-on-violations` the exit code stays 0, so exploratory use and

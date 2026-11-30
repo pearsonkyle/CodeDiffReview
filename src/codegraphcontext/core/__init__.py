@@ -6,7 +6,7 @@ Supports Neo4j, FalkorDB Lite, remote FalkorDB, and KùzuDB backends.
 
 Explicit backend selection (see ``get_database_manager``):
 - ``CGC_RUNTIME_DB_TYPE`` — per-invocation override (CLI ``--database`` / MCP resolved context).
-- ``DEFAULT_DATABASE`` — configured default from ``cgc config db …`` / CodeGraphContext ``.env``.
+- ``DEFAULT_DATABASE`` — configured default from ``cdr config db …`` / CodeGraphContext ``.env``.
 
 When neither is set, implicit selection:
 - Remote FalkorDB if ``FALKORDB_HOST`` is set (explicit remote signal).
@@ -204,7 +204,7 @@ def get_database_manager(db_path: Optional[str] = None) -> Union['DatabaseManage
 
     Selection logic:
     1. Runtime override: ``CGC_RUNTIME_DB_TYPE`` (CLI ``--database``, MCP context).
-    2. Configured default: ``DEFAULT_DATABASE`` (``cgc config db …``, CodeGraphContext ``.env``).
+    2. Configured default: ``DEFAULT_DATABASE`` (``cdr config db …``, CodeGraphContext ``.env``).
     3. Implicit: ``FALKORDB_HOST`` → remote FalkorDB; else Unix → FalkorDB Lite when available,
        then KùzuDB; Windows → KùzuDB first; Neo4j if configured.
     """
@@ -271,7 +271,7 @@ def get_database_manager(db_path: Optional[str] = None) -> Union['DatabaseManage
 
         elif db_type == 'neo4j':
             if not _is_neo4j_configured():
-                raise ValueError("Database set to 'neo4j' but it is not configured.\nRun 'cgc neo4j setup' to configure Neo4j.")
+                raise ValueError("Database set to 'neo4j' but it is not configured.\nRun 'cdr neo4j setup' to configure Neo4j.")
             from .database import DatabaseManager
             info_logger("Using Neo4j Server (explicit)")
             return DatabaseManager()
@@ -286,7 +286,7 @@ def get_database_manager(db_path: Optional[str] = None) -> Union['DatabaseManage
             if not _is_ladybugdb_available():
                 raise ValueError(
                     f"Database set to 'ladybugdb' but {ladybugdb_unavailable_reason() or 'LadybugDB is not available'}.\n"
-                    "Run 'pip install ladybug', or choose another backend with 'cgc config db kuzudb'."
+                    "Run 'pip install ladybug', or choose another backend with 'cdr config db kuzudb'."
                 )
             from .database_ladybug import LadybugDBManager
             info_logger(f"Using LadybugDB (explicit) at {db_path or 'default path'}")
@@ -348,7 +348,7 @@ def get_database_manager(db_path: Optional[str] = None) -> Union['DatabaseManage
     if platform.system() != "Windows":
         error_msg += "Alternative: Install FalkorDB Lite ('pip install falkordblite')\n"
 
-    error_msg += "Alternative: Run 'cgc neo4j setup' to configure Neo4j."
+    error_msg += "Alternative: Run 'cdr neo4j setup' to configure Neo4j."
 
     raise ValueError(error_msg)
 

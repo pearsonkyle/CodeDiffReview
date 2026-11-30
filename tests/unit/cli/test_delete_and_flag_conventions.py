@@ -35,7 +35,7 @@ def _services():
 
 
 def test_delete_helper_exits_nonzero_when_repository_not_found():
-    """`cgc delete <not-indexed>` reported failure but exited 0, so scripts
+    """`cdr delete <not-indexed>` reported failure but exited 0, so scripts
     chaining on it treated a no-op as a successful delete."""
     services = _services()
     services[1].delete_repository_from_graph.return_value = False
@@ -77,7 +77,7 @@ def test_delete_helper_exits_nonzero_on_unexpected_error():
 @pytest.mark.parametrize("command", ["visualize", "list", "stats", "index", "delete"])
 def test_short_h_is_help_on_subcommands(command):
     """`-h` must mean --help everywhere. It previously bound to --host on
-    `visualize`, so `cgc visualize -h` failed with 'requires an argument'."""
+    `visualize`, so `cdr visualize -h` failed with 'requires an argument'."""
     result = runner.invoke(app, [command, "-h"])
     assert result.exit_code == 0
     assert "Usage:" in _plain(result.output)

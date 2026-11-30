@@ -139,7 +139,9 @@ def _hook_script(repo_root: Path) -> str:
         "#!/bin/sh\n"
         f"{MANAGED_MARKER}: CodeGraphContext auto-update hook\n"
         f"CGC_REPO_ROOT={repo_root_value}\n"
-        "if command -v cgc >/dev/null 2>&1; then\n"
+        "if command -v cdr >/dev/null 2>&1; then\n"
+        '  cdr update "$CGC_REPO_ROOT" --quiet\n'
+        "elif command -v cgc >/dev/null 2>&1; then\n"
         '  cgc update "$CGC_REPO_ROOT" --quiet\n'
         "else\n"
         '  python -m codegraphcontext update "$CGC_REPO_ROOT" --quiet\n'
@@ -199,7 +201,7 @@ def _has_gitattributes_entry(repo_root: Path) -> bool:
 
 def _configure_merge_driver(repo_root: Path) -> None:
     _git_config(repo_root, "merge.cgc-bundle.name", "CodeGraphContext bundle merge driver")
-    _git_config(repo_root, "merge.cgc-bundle.driver", "cgc bundle merge %O %A %B")
+    _git_config(repo_root, "merge.cgc-bundle.driver", "cdr bundle merge %O %A %B")
 
 
 def _run_git(repo_root: Path, args: list[str], *, check: bool, **kwargs):
@@ -207,7 +209,7 @@ def _run_git(repo_root: Path, args: list[str], *, check: bool, **kwargs):
 
     Callers only handle ``HookError``; without this a missing ``git`` binary
     (``FileNotFoundError``) or a failed ``config`` call (``CalledProcessError``)
-    would crash the ``cgc hook`` commands with an uncaught exception.
+    would crash the ``cdr hook`` commands with an uncaught exception.
     """
     try:
         return subprocess.run(

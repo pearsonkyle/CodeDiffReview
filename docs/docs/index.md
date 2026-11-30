@@ -2,7 +2,7 @@
 
 CodeGraphContext (CGC) is a high-performance, developer-focused **Code Intelligence Engine** that transforms source repositories into semantic, queryable property graphs. Tree-sitter and optional SCIP indexers extract symbols; CGC resolves calls, imports, and inheritance into a graph you can query from the CLI, MCP tools, or the HTTP API gateway.
 
-The version in the header identifies this documentation's source build. Run `cgc version` for your installed package, or check [PyPI](https://pypi.org/project/codegraphcontext/) and the [release notes](https://github.com/CodeGraphContext/CodeGraphContext/releases) for published releases.
+The version in the header identifies this documentation's source build. Run `cdr version` for your installed package, or check [PyPI](https://pypi.org/project/codegraphcontext/) and the [release notes](https://github.com/CodeGraphContext/CodeGraphContext/releases) for published releases.
 
 Relationship coverage depends on the language, indexer and source construct. Treat inferred links and dead-code results as evidence to verify against source and tests. See [MCP operating notes](reference/mcp-operating-notes.md) for practical limits.
 

@@ -1,7 +1,7 @@
 // Regenerate the README screenshots from freshly built reports.
 //
-//   cgc explain-diff <revspec> -f html -o /tmp/diff.html
-//   cgc map -r src -o /tmp/map.html
+//   cdr explain-diff <revspec> -f html -o /tmp/diff.html
+//   cdr map -r src -o /tmp/map.html
 //   node scripts/visuals/readme_screenshots.js /tmp/diff.html /tmp/map.html [images] [file-to-select]
 //
 // Needs Node with the `playwright` package and a Chromium it can launch.

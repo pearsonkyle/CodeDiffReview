@@ -64,13 +64,13 @@ incompatibilities. All were fixed in this session:
   4. Sorted key order (`batch[:] = [{k: b[k] for k in sorted_keys} …]`)
 
 ### Bug K5: `NOT n:Label` and `ON CREATE/MATCH SET` unsupported
-- **Symptom**: Parser errors on `cgc clean` and Ruby module MERGE queries
+- **Symptom**: Parser errors on `cdr clean` and Ruby module MERGE queries
 - **Fix**: Extended the KuzuDB translator:
   - `NOT n:Label` → `NOT label(n) = 'Label'`
   - `ON CREATE SET` / `ON MATCH SET` → `SET` (global, not just UNWIND)
 
 ### Bug K6: Bundle import — labels as string, dict IDs, PK-in-SET
-- **Symptom**: Three consecutive failures on `cgc bundle import` for KuzuDB
+- **Symptom**: Three consecutive failures on `cdr bundle import` for KuzuDB
 - **Root Cause**: (a) KuzuDB exports `_label` (string) not `_labels` (list),
   (b) KuzuDB internal IDs are dicts (`{table, offset}`) not hashable,
   (c) KuzuDB prohibits SET on primary-key columns, and

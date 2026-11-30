@@ -37,6 +37,6 @@ The CGC extension brings powerful code graph intelligence directly into your VS 
 ## Configuration
 
 Settings available under `CGC`:
-- `cgc.executable`: Path to your `cgc` binary.
+- `cgc.executable`: Path to your `cdr` binary.
 - `cgc.databaseMode`: Backend choice (`kuzudb`, `falkordb`).
 - `cgc.complexityWarningThreshold`: Set limit for complexity alerts.

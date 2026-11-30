@@ -63,11 +63,11 @@ jobs:
 
       - name: Rename artifact (Linux/Mac)
         if: runner.os != 'Windows'
-        run: mv dist/cgc dist/${{ matrix.artifact_name }}
+        run: mv dist/cdr dist/${{ matrix.artifact_name }}
 
       - name: Rename artifact (Windows)
         if: runner.os == 'Windows'
-        run: move dist\cgc.exe dist\${{ matrix.artifact_name }}
+        run: move dist\cdr.exe dist\${{ matrix.artifact_name }}
         shell: cmd
 
       - name: Upload artifact

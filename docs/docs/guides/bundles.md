@@ -64,33 +64,33 @@ numpy.cgc
 
 ```bash
 # Export current indexed repository
-cgc bundle export my-project.cgc --repo /path/to/project
+cdr bundle export my-project.cgc --repo /path/to/project
 
 # Export all indexed repositories
-cgc bundle export all-repos.cgc
+cdr bundle export all-repos.cgc
 
 # Export without statistics (faster)
-cgc bundle export quick.cgc --repo /path/to/project --no-stats
+cdr bundle export quick.cgc --repo /path/to/project --no-stats
 
 # Shortcut
-cgc export my-project.cgc --repo /path/to/project
+cdr export my-project.cgc --repo /path/to/project
 ```
 
 ### Loading Bundles
 
 ```bash
 # Load a bundle (adds to existing graph)
-cgc bundle import numpy.cgc
+cdr bundle import numpy.cgc
 
 # Load and clear existing data (interactive confirmation)
-cgc bundle import numpy.cgc --clear
+cdr bundle import numpy.cgc --clear
 
 # Non-interactive / CI: skip confirmation when clearing
-cgc bundle import numpy.cgc --clear --yes
-cgc bundle load numpy --clear -y
+cdr bundle import numpy.cgc --clear --yes
+cdr bundle load numpy --clear -y
 
 # Shortcut
-cgc load numpy.cgc
+cdr load numpy.cgc
 ```
 
 ### Using Pre-indexed Bundles
@@ -100,11 +100,11 @@ cgc load numpy.cgc
 wget https://github.com/CodeGraphContext/CodeGraphContext/releases/download/bundles-20260113/numpy-1.26.4-a1b2c3d.cgc
 
 # Load it
-cgc load numpy-1.26.4-a1b2c3d.cgc
+cdr load numpy-1.26.4-a1b2c3d.cgc
 
 # Start querying immediately
-cgc find name linalg
-cgc analyze deps numpy.linalg
+cdr find name linalg
+cdr analyze deps numpy.linalg
 ```
 
 ---
@@ -151,27 +151,27 @@ Examples:
 
 ```bash
 # Load multiple bundles into the same graph
-cgc load numpy.cgc
-cgc load pandas.cgc
-cgc load scikit-learn.cgc
+cdr load numpy.cgc
+cdr load pandas.cgc
+cdr load scikit-learn.cgc
 
 # Now query across all three
-cgc find name fit --type function
+cdr find name fit --type function
 ```
 
 ### Exporting Specific Repositories
 
 ```bash
 # Index multiple repos
-cgc index /path/to/numpy
-cgc index /path/to/pandas
+cdr index /path/to/numpy
+cdr index /path/to/pandas
 
 # Export each separately
-cgc export numpy.cgc --repo /path/to/numpy
-cgc export pandas.cgc --repo /path/to/pandas
+cdr export numpy.cgc --repo /path/to/numpy
+cdr export pandas.cgc --repo /path/to/pandas
 
 # Or export everything
-cgc export all-my-projects.cgc
+cdr export all-my-projects.cgc
 ```
 
 ---
@@ -184,7 +184,7 @@ cgc export all-my-projects.cgc
 # Clone and index
 git clone https://github.com/your-org/your-repo
 cd your-repo
-cgc index .
+cdr index .
 ```
 
 ### 2. Export to Bundle
@@ -195,7 +195,7 @@ COMMIT=$(git rev-parse --short HEAD)
 TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "main")
 
 # Export with version info
-cgc export "your-repo-${TAG}-${COMMIT}.cgc" --repo .
+cdr export "your-repo-${TAG}-${COMMIT}.cgc" --repo .
 ```
 
 ### 3. Distribute
@@ -240,14 +240,14 @@ CGC hosts a remote repository of pre-indexed graph bundles for popular libraries
 Search for public graph packages matching a specific keyword (e.g., `flask`):
 
 ```bash
-cgc registry search flask
+cdr registry search flask
 ```
 
 ### Loading Registry Bundles
 To download and load a package from the registry directly into your local database:
 
 ```bash
-cgc bundle load flask
+cdr bundle load flask
 ```
 
 If the package is not found locally, the engine contacts the remote registry API, downloads the matching version, and runs the import process automatically.
@@ -255,11 +255,11 @@ If the package is not found locally, the engine contacts the remote registry API
 ### Registry Command Suite
 - **List All Available Registry Packages**:
   ```bash
-  cgc registry list
+  cdr registry list
   ```
 - **Request On-Demand Generation**: If a specific library is missing, submit a request for the registry build server to generate a bundle from a public GitHub repository URL:
   ```bash
-  cgc registry request https://github.com/pallets/click --wait
+  cdr registry request https://github.com/pallets/click --wait
   ```
 
 ---
@@ -286,7 +286,7 @@ unzip -p numpy.cgc README.md
 
 ```bash
 # Check bundle integrity
-cgc bundle validate numpy.cgc  # (future feature)
+cdr bundle validate numpy.cgc  # (future feature)
 ```
 
 ---
@@ -304,32 +304,32 @@ cgc bundle validate numpy.cgc  # (future feature)
 
 ```bash
 # CI/CD: Load pre-indexed dependencies
-cgc load fastapi.cgc
-cgc load sqlalchemy.cgc
+cdr load fastapi.cgc
+cdr load sqlalchemy.cgc
 
 # Analyze your code against them
-cgc index ./my-api
-cgc analyze deps my_api
+cdr index ./my-api
+cdr analyze deps my_api
 ```
 
 ### 3. Educational Resources
 
 ```bash
 # Students can explore famous codebases
-cgc load django.cgc
-cgc find name authenticate
-cgc analyze chain authenticate
+cdr load django.cgc
+cdr find name authenticate
+cdr analyze chain authenticate
 ```
 
 ### 4. Research & Documentation
 
 ```bash
 # Researchers can analyze code evolution
-cgc load numpy-1.25.0.cgc
-cgc load numpy-1.26.0.cgc
+cdr load numpy-1.25.0.cgc
+cdr load numpy-1.26.0.cgc
 
 # Compare structures (future feature)
-cgc diff numpy-1.25.0.cgc numpy-1.26.0.cgc
+cdr diff numpy-1.25.0.cgc numpy-1.26.0.cgc
 ```
 
 ---
@@ -363,9 +363,9 @@ Bundles include node properties from the indexed source code, which may contain 
 
 1. Enable `REDACT_SECRETS=true` in your CGC config before indexing to automatically redact likely secrets:
    ```bash
-   cgc config set REDACT_SECRETS true
-   cgc index /path/to/repo
-   cgc bundle export my-project.cgc
+   cdr config set REDACT_SECRETS true
+   cdr index /path/to/repo
+   cdr bundle export my-project.cgc
    ```
 2. Inspect the bundle contents (`unzip -p bundle.cgc nodes.jsonl`) for any remaining sensitive values.
 3. CGC logs a warning at index time when potential secrets are detected, listing the affected nodes and properties.
@@ -384,7 +384,7 @@ unzip -t bundle.cgc
 unzip -p bundle.cgc metadata.json | jq .cgc_version
 
 # Try with --clear flag
-cgc load bundle.cgc --clear
+cdr load bundle.cgc --clear
 ```
 
 ### Large Bundle Performance
@@ -393,14 +393,14 @@ cgc load bundle.cgc --clear
 # For very large bundles, increase batch size
 # (future configuration option)
 export CGC_IMPORT_BATCH_SIZE=5000
-cgc load large-bundle.cgc
+cdr load large-bundle.cgc
 ```
 
 ### Version Mismatch
 
 ```bash
 # Check your CGC version
-cgc --version
+cdr --version
 
 # Update if needed
 pip install --upgrade codegraphcontext
@@ -443,7 +443,7 @@ success, message = bundle.import_from_bundle(
 
 ### v0.2.0 - Bundle Registry
 - [ ] Central bundle registry
-- [ ] `cgc registry search` command
+- [ ] `cdr registry search` command
 - [ ] Automatic download from registry
 - [ ] Bundle versioning and updates
 

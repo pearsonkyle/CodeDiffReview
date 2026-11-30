@@ -63,8 +63,8 @@ The Persistence Layer abstracts database operations so that the engine can inter
 
 The Interface Layer exposes the query engine to developer workflows and automated pipelines.
 
-- **CLI (`cgc`)**: Compiled Python script offering utilities to index directories, show statistics (`cgc stats`), execute analysis commands (`cgc analyze`), export/import context bundles, and verify backend readiness (`cgc doctor`).
-- **FastAPI HTTP Gateway**: Exposes a REST API (`cgc api start`) to query the code graph over standard HTTP and serve the interactive React visualizer.
+- **CLI (`cdr`)**: Compiled Python script offering utilities to index directories, show statistics (`cdr stats`), execute analysis commands (`cdr analyze`), export/import context bundles, and verify backend readiness (`cdr doctor`).
+- **FastAPI HTTP Gateway**: Exposes a REST API (`cdr api start`) to query the code graph over standard HTTP and serve the interactive React visualizer.
 - **Model Context Protocol (MCP) Server**: Exposes 21 standard JSON-RPC tools for tool-calling agents.
 
 ---
@@ -80,7 +80,7 @@ sequenceDiagram
     participant Ingest as Ingestion Pipeline
     participant DB as Graph Database
 
-    User->>CLI: cgc index [path]
+    User->>CLI: cdr index [path]
     CLI->>Ingest: Discover and Filter Files (.cgcignore)
     Ingest->>Ingest: Parse Code Syntax Trees (Tree-sitter)
     Ingest->>Ingest: Resolve Call Chains & Inheritances

@@ -8,7 +8,7 @@ This guide explains how CodeGraphContext (CGC) parses source files, maps structu
 
 ```mermaid
 graph TD
-    A[Start: cgc index / watch] --> B[File Discovery & Hashing]
+    A[Start: cdr index / watch] --> B[File Discovery & Hashing]
     B --> C{Has File Hash Changed?}
     C -->|No| D[Skip File Ingestion]
     C -->|Yes| E[Execute Tree-sitter Parser]
@@ -55,7 +55,7 @@ Once declarations are parsed into memory, the engine links dependencies and call
 Re-parsing an entire codebase on every change is slow. CGC handles file writes incrementally:
 
 - **State File Tracking**: CGC stores a database registry tracking every indexed file's path, modification timestamp, and SHA-256 content hash.
-- **Filesystem Watcher**: The `cgc watch` command initializes a background watcher using the `watchdog` library.
+- **Filesystem Watcher**: The `cdr watch` command initializes a background watcher using the `watchdog` library.
 - **Incremental Updates**:
   1. The watchdog detects a file modification event.
   2. The indexing scheduler recalculates the modified file's SHA-256 hash.
@@ -70,7 +70,7 @@ Re-parsing an entire codebase on every change is slow. CGC handles file writes i
 
 CGC translates CLI requests and MCP tool invocations into **Cypher Queries** that run against the active database.
 
-For instance, calling `cgc analyze callers calculate_total` translates into a Cypher query:
+For instance, calling `cdr analyze callers calculate_total` translates into a Cypher query:
 
 ```cypher
 MATCH (caller:Function)-[:CALLS]->(callee:Function)

@@ -1,4 +1,4 @@
-"""#1323: `cgc bundle export --exclude-labels` drops node types AND their edges.
+"""#1323: `cdr bundle export --exclude-labels` drops node types AND their edges.
 
 Real-Kùzu roundtrip: a graph with code nodes plus datasource metadata is
 exported without DbTable/Datasource; the bundle must carry neither those

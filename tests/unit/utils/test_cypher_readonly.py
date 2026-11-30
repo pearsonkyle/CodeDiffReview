@@ -121,7 +121,7 @@ def test_call_subquery_still_rejected():
 
 def test_allows_kuzu_introspection_table_functions():
     # Kùzu is the default backend; its schema introspection must keep working
-    # through `cgc query` after the CALL allowlist (#1727).
+    # through `cdr query` after the CALL allowlist (#1727).
     assert is_read_only_cypher("CALL show_tables() RETURN *")
     assert is_read_only_cypher("CALL SHOW_TABLES() RETURN *")
     assert is_read_only_cypher("CALL table_info('Function') RETURN *")

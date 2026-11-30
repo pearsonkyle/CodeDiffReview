@@ -16,7 +16,7 @@ Index your current directory:
 docker run --rm \
   -v "$(pwd):/workspace" \
   -v cgc-data:/home/cgc/.codegraphcontext \
-  codegraphcontext/codegraphcontext cgc index .
+  codegraphcontext/codegraphcontext cdr index .
 ```
 
 *Note: The `-v cgc-data:/home/cgc/.codegraphcontext` volume is crucial as it persists the graph database across runs.*
@@ -53,10 +53,10 @@ Runs CGC using the embedded FalkorDB Lite or KuzuDB backend.
 
 ```bash
 # Index current directory
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 
 # Analyze callers
-docker compose run --rm cgc analyze callers my_function
+docker compose run --rm cdr analyze callers my_function
 ```
 
 ### `falkordb` Profile
@@ -67,7 +67,7 @@ Runs CGC alongside a dedicated FalkorDB container. Recommended for large project
 docker compose --profile falkordb up -d
 
 # Now run CGC commands (it will auto-detect the separate database container)
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 ```
 
 ### `viz` Profile
@@ -88,7 +88,7 @@ If you prefer Neo4j, this profile starts a local Neo4j 5.x container.
 docker compose --profile neo4j up -d
 
 # The docker-compose.yml already configures CGC to connect to this Neo4j container.
-docker compose run --rm cgc index .
+docker compose run --rm cdr index .
 ```
 
 ---

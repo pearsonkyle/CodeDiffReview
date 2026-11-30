@@ -259,7 +259,7 @@ class TestNeo4jPreflight:
         message = DatabaseManager.build_missing_credentials_message(["NEO4J_PASSWORD"])
 
         assert "Neo4j credentials not configured" in message
-        assert "cgc config set NEO4J_PASSWORD" in message
+        assert "cdr config set NEO4J_PASSWORD" in message
 
     @patch("codegraphcontext.core.database.DatabaseManager.check_port_reachable", return_value=(False, "service not reachable on port 7687"))
     def test_get_driver_fails_fast_when_port_unreachable(self, _mock_reachable):

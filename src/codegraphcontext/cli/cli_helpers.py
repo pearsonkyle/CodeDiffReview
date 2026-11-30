@@ -269,7 +269,7 @@ def _initialize_services(
                         "or stop it before running database-backed CLI commands.[/yellow]"
                     )
                 else:
-                    console.print("Please ensure your database is configured correctly or run 'cgc doctor'.")
+                    console.print("Please ensure your database is configured correctly or run 'cdr doctor'.")
                 _fail_services_init()
     
     # The GraphBuilder requires an event loop, even for synchronous-style execution
@@ -380,7 +380,7 @@ def index_helper(path: str, context: Optional[str] = None, no_progress: bool = F
     # guard below: the early return used to sit above this call, so a graph
     # populated by any path that skipped registration (MCP add_code_to_graph,
     # an interrupted run) could never reconcile config.yaml through the normal
-    # command — 'cgc context list' showed "Repos Linked: 0" forever (#1317).
+    # command — 'cdr context list' showed "Repos Linked: 0" forever (#1317).
     # Registration is idempotent, so running it on every invocation is safe.
     # The resolved context name is used so a *default* named context registers
     # too, not only an explicit --context flag.
@@ -412,7 +412,7 @@ def index_helper(path: str, context: Optional[str] = None, no_progress: bool = F
                     expected_file_count = expected[0] if expected else None
                     if expected_file_count is None or file_count >= expected_file_count:
                         console.print(f"[yellow]Repository '{path}' is already indexed with {file_count} files. Skipping.[/yellow]")
-                        console.print("[dim]💡 Tip: Use 'cgc index --force' to re-index[/dim]")
+                        console.print("[dim]💡 Tip: Use 'cdr index --force' to re-index[/dim]")
                         db_manager.close_driver()
                         return
                     console.print(
@@ -620,7 +620,7 @@ def delete_helper(repo_path: str, context: Optional[str] = None):
             console.print(f"[green]Successfully deleted repository: {repo_path}[/green]")
         else:
             console.print(f"[yellow]Repository not found in graph: {repo_path}[/yellow]")
-            console.print("[dim]Tip: Use 'cgc list' to see available repositories.[/dim]")
+            console.print("[dim]Tip: Use 'cdr list' to see available repositories.[/dim]")
             raise typer.Exit(code=1)
     except typer.Exit:
         # Control flow, not an error — let it through so the exit code survives.
@@ -700,7 +700,7 @@ def cypher_helper(query: str, context: Optional[str] = None):
     )
 
     try:
-        # the execute_cypher_query ceiling (TOOL_QUERY_TIMEOUTS) applies to `cgc query` too
+        # the execute_cypher_query ceiling (TOOL_QUERY_TIMEOUTS) applies to `cdr query` too
         with read_driver(db_manager, tool="execute_cypher_query").session(**session_kwargs) as session:
             result = session.run(query)
             records = [record.data() for record in result]
@@ -857,7 +857,7 @@ def _render_offline_visualization(
     if not nodes:
         console.print(
             "[yellow]No graph data returned — index a repository first "
-            "with 'cgc index <path>'.[/yellow]"
+            "with 'cdr index <path>'.[/yellow]"
         )
         raise typer.Exit(code=1)
 
@@ -1213,7 +1213,7 @@ def watch_helper(
             else:
                 console.print("[green]✓[/green] Already indexed. Watching for future changes only.")
                 console.print(
-                    "[dim]Use 'cgc index --force' or 'cgc watch --sync-on-start' to reconcile existing changes.[/dim]"
+                    "[dim]Use 'cdr index --force' or 'cdr watch --sync-on-start' to reconcile existing changes.[/dim]"
                 )
             watcher.watch_directory(
                 str(path_obj),
@@ -1274,10 +1274,10 @@ def unwatch_helper(path: str):
     never watched and does not exist) and exit 0.
     """
     console.print(
-        "[bold red]Error:[/bold red] 'cgc unwatch' is not supported from the CLI — "
+        "[bold red]Error:[/bold red] 'cdr unwatch' is not supported from the CLI — "
         "it cannot reach a watcher started in another process."
     )
-    console.print("[dim]For CLI watch mode, press Ctrl+C in the terminal running 'cgc watch'.[/dim]")
+    console.print("[dim]For CLI watch mode, press Ctrl+C in the terminal running 'cdr watch'.[/dim]")
     console.print(
         "[dim]For MCP mode, call the 'unwatch_directory' tool from your IDE.[/dim]"
     )
@@ -1291,11 +1291,11 @@ def list_watching_helper():
     successful listing of nothing.
     """
     console.print(
-        "[bold red]Error:[/bold red] 'cgc watching' is not supported from the CLI — "
+        "[bold red]Error:[/bold red] 'cdr watching' is not supported from the CLI — "
         "it cannot reach a watcher started in another process."
     )
-    console.print("[dim]For CLI watch mode, check the terminal where you ran 'cgc watch'.[/dim]")
-    console.print("[dim]For MCP mode: start 'cgc mcp start', then call the "
+    console.print("[dim]For CLI watch mode, check the terminal where you ran 'cdr watch'.[/dim]")
+    console.print("[dim]For MCP mode: start 'cdr mcp start', then call the "
                   "'list_watched_paths' tool from your IDE.[/dim]")
     raise typer.Exit(code=1)
 
@@ -1333,4 +1333,4 @@ def setup_scip_helper() -> None:
         console.print("\n[yellow]⚠ Docker not found. Local binaries are required for SCIP.[/yellow]")
 
     console.print("\n[dim]To enable SCIP indexing, run:[/dim]")
-    console.print("[bold white]cgc config set SCIP_INDEXER true[/bold white]")
+    console.print("[bold white]cdr config set SCIP_INDEXER true[/bold white]")

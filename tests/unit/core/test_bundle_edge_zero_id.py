@@ -8,7 +8,7 @@ endpoint that mapped to a falsy-but-valid id was treated as missing.
 FalkorDB's `id()` is 0-based and the Repository node is written first, so it
 maps to `0` on every import: every `Repository -> *` edge was dropped. Nothing
 surfaced it — `import_from_bundle` reports the edge count it *intended*, the
-node counts match exactly, and a `cgc find name` style check never traverses
+node counts match exactly, and a `cdr find name` style check never traverses
 from Repository, so the graph looks whole until someone follows an edge out of
 the repository root.
 
