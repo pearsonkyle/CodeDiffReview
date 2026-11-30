@@ -1,4 +1,4 @@
-> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeGraphContext`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeDiffReview`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
 
 # 🏗️ CodeGraphContext (CGC)
 
@@ -208,7 +208,7 @@ _프로젝트에서 CodeGraphContext를 사용하고 계시다면, PR을 생성�
 ## 빠른 시작
 ### 핵심 도구 모음 설치
 ```
-pip install git+https://github.com/pearsonkyle/CodeGraphContext
+pip install git+https://github.com/pearsonkyle/CodeDiffReview
 ```
 
 ### 'cdr' 명령어를 찾을 수 없는 경우, 다음 한 줄 수정 스크립트를 실행하세요:
@@ -241,7 +241,7 @@ CodeGraphContext를 AI 어시스턴트를 위한 **MCP 서버**로 사용하세�
 
 ### 설치 (모든 모드)
 
-1.  **설치:** `pip install git+https://github.com/pearsonkyle/CodeGraphContext`
+1.  **설치:** `pip install git+https://github.com/pearsonkyle/CodeDiffReview`
     <details>
     <summary>⚙️ 문제 해결: <code>cdr</code> 명령어를 찾을 수 없는 경우</summary>
 

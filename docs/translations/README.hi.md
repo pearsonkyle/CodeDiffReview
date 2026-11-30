@@ -1,4 +1,4 @@
-> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeGraphContext`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeDiffReview`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
 
 # 🏗️ CodeGraphContext (CGC)
 
@@ -273,7 +273,7 @@ CodeGraphContext को डेवलपर्स और प्रोजेक्
 1. **टूलकिट इंस्टॉल करें:**
 
    ```bash
-   pip install git+https://github.com/pearsonkyle/CodeGraphContext
+   pip install git+https://github.com/pearsonkyle/CodeDiffReview
    ```
 
 2. **समस्या-निवारण (Command not found):** अगर `codegraphcontext` कमांड नहीं मिलती, तो यह एक-लाइन वाला फ़िक्स चलाएँ:
@@ -316,7 +316,7 @@ cdr mcp setup
 cdr mcp start
 ```
 
-अगर आप केवल प्रकाशित पैकेज इस्तेमाल कर रहे हैं, तो `pip install git+https://github.com/pearsonkyle/CodeGraphContext` काफ़ी है। अगर आप पार्सर-आधारित फ़ीचर्स विकसित कर रहे हैं और वैकल्पिक parsing extras भी चाहते हैं, तो `pip install -e ".[dev,parsing]"` से इंस्टॉल करें।
+अगर आप केवल प्रकाशित पैकेज इस्तेमाल कर रहे हैं, तो `pip install git+https://github.com/pearsonkyle/CodeDiffReview` काफ़ी है। अगर आप पार्सर-आधारित फ़ीचर्स विकसित कर रहे हैं और वैकल्पिक parsing extras भी चाहते हैं, तो `pip install -e ".[dev,parsing]"` से इंस्टॉल करें।
 
 * * *
 
@@ -395,7 +395,7 @@ python --version
 ### चरण 1: CodeGraphContext इंस्टॉल करें
 
 ```bash
-pip install git+https://github.com/pearsonkyle/CodeGraphContext  # Installs CodeGraphContext and required dependencies
+pip install git+https://github.com/pearsonkyle/CodeDiffReview  # Installs CodeGraphContext and required dependencies
 ```
 
 यह कमांड CodeGraphContext और सभी ज़रूरी डिपेंडेंसीज़ इंस्टॉल कर देती है।

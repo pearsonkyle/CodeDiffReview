@@ -156,8 +156,9 @@ datasources = [
 ]
 
 [project.urls]
-"Homepage" = "https://github.com/CodeGraphContext/CodeGraphContext"
-"Bug Tracker" = "https://github.com/CodeGraphContext/CodeGraphContext/issues"
+"Homepage" = "https://github.com/pearsonkyle/CodeDiffReview"
+"Upstream" = "https://github.com/CodeGraphContext/CodeGraphContext"
+"Bug Tracker" = "https://github.com/pearsonkyle/CodeDiffReview/issues"
 
 [project.scripts]
 cdr = "codegraphcontext.cli.main:app"

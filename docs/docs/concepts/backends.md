@@ -20,7 +20,7 @@ Performance and graph size depend on repository structure, query shape, memory, 
 Install the CLI so the package resolver applies the project's driver constraints:
 
 ```bash
-pip install git+https://github.com/pearsonkyle/CodeGraphContext
+pip install git+https://github.com/pearsonkyle/CodeDiffReview
 cdr version
 cdr doctor
 ```
