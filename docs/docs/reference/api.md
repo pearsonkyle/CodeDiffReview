@@ -1,6 +1,6 @@
 # HTTP API Reference
 
-CodeGraphContext ships a **CGC Gateway** HTTP server for ChatGPT Actions, Claude connectors, and custom web frontends. It wraps the same MCP tool surface exposed by `cdr mcp start`.
+CodeDiffReview ships a **CGC Gateway** HTTP server for ChatGPT Actions, Claude connectors, and custom web frontends. It wraps the same MCP tool surface exposed by `cdr mcp start`.
 
 ---
 

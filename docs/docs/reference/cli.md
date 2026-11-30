@@ -4,6 +4,8 @@ The `cdr` command-line interface is the entry point for indexing code, running g
 
 Run `cdr --help` or `cdr help` for the live command tree on your installed version.
 
+The older `cgc` and `codegraphcontext` commands are installed as aliases of `cdr`, so every command below also works under those names.
+
 ---
 
 ## Global Options
@@ -121,6 +123,50 @@ Launch the React force-directed graph UI (shortcut: `cdr v`).
 ```bash
 cdr visualize [--repo <path>] [--port 8000]
 ```
+
+---
+
+## Change Review & Maps
+
+#### `explain-diff`
+Explain a diff, commit or merge request using the code graph. It maps each changed line to its function or class, classifies the change (added, removed, renamed, signature, body), lists callers outside the diff, splits unrelated changes apart and suggests a reading order. No LLM is involved.
+
+```bash
+cdr explain-diff                                   # uncommitted work
+cdr explain-diff main..HEAD -f markdown > review.md
+cdr explain-diff HEAD -f html -o review.html
+```
+
+| Option | Shorthand | Description |
+| :--- | :--- | :--- |
+| `[revspec]` | | A commit (reviewed against its first parent) or a range such as `main..HEAD`. Omit for uncommitted work. |
+| `--repo` | `-r` | Repository path. Defaults to the current directory. |
+| `--format` | `-f` | `text` (default), `markdown`, `json` or `html`. |
+| `--output` | `-o` | Write to a file instead of stdout. The `html` format writes `cdr-diff.html` when no path is given. |
+| `--depth` | `-d` | Caller levels to walk, 1 to 5. Default 2. |
+| `--no-graph` | | Skip the graph: symbols only, no callers. Works on an unindexed repository. |
+| `--context` | `-c` | Named context to use. |
+
+See [Explaining a Diff](../guides/diff-review.md).
+
+#### `map`
+Write one self-contained HTML file with an architecture map and a complexity map of an indexed repository. It needs no network access to view and works with a mouse or touch.
+
+```bash
+cdr map --open
+cdr map -r ~/src/project -o project-map.html
+cdr map --all
+```
+
+| Option | Shorthand | Description |
+| :--- | :--- | :--- |
+| `--repo` | `-r` | Repository path. Defaults to the current directory. |
+| `--output` | `-o` | HTML file to write. Default `cdr-map.html`. |
+| `--open` | | Open the map in a browser. |
+| `--all` | | Also draw test fixtures, vendored, generated, example and build files. By default only shipped code is drawn. |
+| `--context` | `-c` | Named context to use. |
+
+See [Repository Maps](../guides/repo-maps.md).
 
 ---
 

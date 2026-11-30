@@ -12,3 +12,7 @@ For the installed server, call MCP `tools/list`. Disabled tools and older
 installed packages can differ from the current source documentation. To build
 locally, install `mkdocs` and `mkdocs-material`, then run `mkdocs build --clean`
 from `docs/`. The pre-build hook regenerates the schema catalog automatically.
+
+The CodeDiffReview fork adds `explain_diff`, which explains a commit, range or
+uncommitted work using the graph. See
+[Explaining a Diff](docs/guides/diff-review.md).

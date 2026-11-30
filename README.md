@@ -366,8 +366,9 @@ _If you’re using CodeGraphContext in your project, feel free to open a PR and 
 
 1.  **Install the toolkit:**
     ```bash
-    pip install codegraphcontext
+    pip install git+https://github.com/pearsonkyle/CodeGraphContext
     ```
+    The `codegraphcontext` package on PyPI is the upstream project and does not include `cdr`, so install from this repository.
 
 2.  **Troubleshooting (Command not found):**
     If the `codegraphcontext` command is not found, run this one-line fix:
@@ -409,7 +410,7 @@ cdr mcp setup
 cdr mcp start
 ```
 
-If you are only installing the published package, `pip install codegraphcontext` is enough. If you are developing parser-heavy features and want the optional parsing extras too, install with `pip install -e ".[dev,parsing]"`.
+If you are only installing the tool, `pip install git+https://github.com/pearsonkyle/CodeGraphContext` is enough. If you are developing parser-heavy features and want the optional parsing extras too, install with `pip install -e ".[dev,parsing]"`.
 
 ---
 
@@ -482,13 +483,13 @@ python --version
 
 ## 🚀 Step-by-Step Setup Guide
 
-### Step 1: Install CodeGraphContext
+### Step 1: Install CodeDiffReview
 
 ```bash
-pip install codegraphcontext  # Installs CodeGraphContext and required dependencies
+pip install git+https://github.com/pearsonkyle/CodeGraphContext  # Installs cdr and required dependencies
 ```
 
-This command installs CodeGraphContext and all required dependencies.
+This command installs the `cdr` CLI (with `cgc` as an alias) and all required dependencies.
 
 ### Step 2: Verify Installation
 

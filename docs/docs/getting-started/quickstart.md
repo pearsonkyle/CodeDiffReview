@@ -13,7 +13,7 @@ cd /path/to/your/repository
 cdr index
 ```
 
-CGC scans your files, respects your `.gitignore` and `.cgcignore` configurations, runs Tree-sitter parsers to extract code elements, and links relationships.
+`cdr` scans your files, respects your `.gitignore` and `.cgcignore` configurations, runs Tree-sitter parsers to extract code elements, and links relationships.
 
 ---
 
@@ -66,8 +66,36 @@ Press **Ctrl+C in the terminal running `cdr watch`** to stop it. The separate `c
 
 ---
 
+## 5. Explain a Diff
+
+Once the repository is indexed, ask what a change does and who it affects. With no argument, `cdr explain-diff` reads your uncommitted work:
+
+```bash
+cdr explain-diff                              # uncommitted work
+cdr explain-diff main..HEAD -f markdown > review.md
+cdr explain-diff HEAD -f html -o review.html  # offline report you can open on any screen
+```
+
+See [Explaining a Diff](../guides/diff-review.md) for the report format and options.
+
+---
+
+## 6. Draw a Repository Map
+
+Write a self-contained architecture and complexity map of the indexed repository:
+
+```bash
+cdr map --open
+```
+
+By default the map shows shipped code only. Add `--all` to include tests, fixtures, vendored, generated and example files. See [Repository Maps](../guides/repo-maps.md).
+
+---
+
 ## Next Steps
 
-- **[MCP Server Setup](mcp-setup.md)**: Connect CodeGraphContext to your AI assistant.
+- **[MCP Server Setup](mcp-setup.md)**: Connect `cdr` to your AI assistant.
 - **[Indexing Guide](../guides/indexing.md)**: Learn about ignore files and deep scans.
+- **[Explaining a Diff](../guides/diff-review.md)**: Review changes and merge requests with the code graph.
+- **[Repository Maps](../guides/repo-maps.md)**: Architecture and complexity maps for desktop and mobile.
 - **[CLI Reference](../reference/cli.md)**: Full command reference manual.

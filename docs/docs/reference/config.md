@@ -1,6 +1,6 @@
 # Configuration Reference
 
-CodeGraphContext (CGC) is configured using environment variables, local configuration files, and the CLI.
+CodeDiffReview is configured using environment variables, local configuration files, and the CLI.
 
 ---
 

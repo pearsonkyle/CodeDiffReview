@@ -1,6 +1,8 @@
 # Complete CLI Command Reference
 
-**All CodeGraphContext CLI Commands - Comprehensive List**
+**All CodeDiffReview (`cdr`) CLI Commands - Comprehensive List**
+
+The older `cgc` and `codegraphcontext` commands are aliases of `cdr`.
 
 ---
 
@@ -62,6 +64,8 @@ dict keeps it as `post_parse_seconds` with `serialization_seconds` as a deprecat
 | `cdr analyze dead-code` | `--exclude` | Find potentially unused functions (0 callers). |
 | `cdr analyze overrides` | `<function>` | Show implementations of a function across classes. |
 | `cdr analyze variable` | `<var_name>` `--file` | Analyze variable usage and assignments. |
+| `cdr explain-diff` | `[revspec]` `--format` `--output` `--depth` `--no-graph` | Explain a diff, commit or range (e.g. `main..HEAD`) with changed symbols, breaking signatures and callers. Formats: text, markdown, json, html. |
+| `cdr map` | `--repo` `--output` `--open` `--all` | Write an offline architecture and complexity map (`cdr-map.html`). `--all` includes tests, vendored and generated files. |
 
 ---
 
@@ -196,11 +200,11 @@ cdr doctor                           # Check system health
 
 ## Command Count Summary
 
-**Total Commands: 55**
+**Total Commands: 57**
 
 - Project Management: 6 commands
 - Watching & Monitoring: 3 commands
-- Code Analysis: 9 commands (added 2 new)
+- Code Analysis: 11 commands (adds `explain-diff` and `map`)
 - Discovery & Search: 7 commands (added 4 new)
 - Configuration & Setup: 8 commands
 - Bundle Management: 3 commands

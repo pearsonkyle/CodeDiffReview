@@ -1,6 +1,6 @@
 # Interactive Graph Visualization
 
-Visualizing your code graph helps identify complex call paths, cyclical dependencies, and architectural anomalies. CodeGraphContext includes a built-in React-based interactive force-directed graph visualizer.
+Visualizing your code graph helps identify complex call paths, cyclical dependencies, and architectural anomalies. `cdr` includes a built-in React-based interactive force-directed graph visualizer.
 
 ---
 
@@ -37,7 +37,24 @@ The browser interface serves a force-directed graph showing your codebase struct
 - **Node Interactions**: Click on any node (file, class, function) to view its code details, extracted signatures, cyclomatic complexity scores, and docstrings in the detail pane.
 - **Dynamic Search**: Use the search filter to highlight specific symbols.
 - **Relationship Filters**: Toggle visibility of relationship edges (e.g., hiding `IMPORTS` to focus exclusively on execution `CALLS` flow).
-- **Navigation Controls**: Zoom, pan, and drag nodes to isolate call loops and modules.
+- **Navigation Controls**: Zoom, pan, and drag nodes to isolate call loops and modules. The zoom in, zoom out and fit buttons sit in the bottom-left corner, clear of the side panel.
+
+The layout adapts to the screen. On narrow windows the toolbar folds its less-used buttons into a menu, and below about 1024 px wide the side panels open over the graph instead of squeezing it. On short screens, such as a phone held sideways, the panels also start collapsed and open over the graph, so the graph keeps the whole screen.
+
+### Offline graph pages from `--visual`
+
+Commands that accept `--visual` (for example `cdr query "..." --visual` or `cdr analyze callers foo --visual`) write a single self-contained HTML page instead of starting the server. That page works on desktop and mobile:
+
+| Action | Mouse | Touch |
+| :--- | :--- | :--- |
+| Zoom | Scroll wheel or the + / − buttons | Pinch, or the + / − buttons |
+| Pan | Drag the background | Drag with one finger |
+| Inspect a node | Hover | Tap to pin its tooltip, tap the background to clear |
+| Reset the view | Fit button | Fit button |
+
+On narrow or short screens the legend moves to a strip under the graph so it never covers nodes.
+
+For architecture and complexity maps of a whole repository, use [`cdr map`](repo-maps.md) instead.
 
 ### Natural-language graph queries with API Route
 

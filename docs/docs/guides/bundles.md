@@ -1,6 +1,6 @@
 # Portable CGC Bundles & Registries
 
-CodeGraphContext (CGC) supports **Portable Graph Bundles** (`.cgc` files)—serialized snapshots of an indexed codebase. Bundles allow teams to distribute pre-parsed code structures so that other developers or CI runners can load them without re-parsing the original source code.
+CodeDiffReview supports **Portable Graph Bundles** (`.cgc` files)—serialized snapshots of an indexed codebase. Bundles allow teams to distribute pre-parsed code structures so that other developers or CI runners can load them without re-parsing the original source code.
 
 ## 🎯 What are .cgc Bundles?
 
@@ -11,7 +11,7 @@ CodeGraphContext (CGC) supports **Portable Graph Bundles** (`.cgc` files)—seri
 - ⚡ **Instant Loading** - Load in seconds instead of minutes/hours of indexing
 - 🎯 **Pre-analyzed** - All code relationships already computed
 - 🔍 **Query Ready** - Start using with AI assistants immediately
-- 📦 **Portable** - Works across any CodeGraphContext installation
+- 📦 **Portable** - Works across any CodeDiffReview installation
 - 🌐 **Shareable** - Distribute pre-indexed knowledge easily
 
 ---

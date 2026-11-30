@@ -17,10 +17,10 @@ Performance and graph size depend on repository structure, query shape, memory, 
 
 ## Installation and dependency bounds
 
-Install CGC so the package resolver applies the project's driver constraints:
+Install the CLI so the package resolver applies the project's driver constraints:
 
 ```bash
-pip install codegraphcontext
+pip install git+https://github.com/pearsonkyle/CodeGraphContext
 cdr version
 cdr doctor
 ```

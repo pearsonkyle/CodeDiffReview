@@ -1,3 +1,5 @@
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeGraphContext`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+
 # 🏗️ CodeGraphContext (CGC)
 
 **将代码仓库转换为 AI 智能体可查询的图。**
@@ -298,7 +300,7 @@ _如果你正在项目中使用 CodeGraphContext，欢迎提交 PR 并添加到�
 
 1.  **安装工具包：**
     ```bash
-    pip install codegraphcontext
+    pip install git+https://github.com/pearsonkyle/CodeGraphContext
     ```
 
 2.  **故障排除（找不到命令）：**
@@ -341,7 +343,7 @@ cdr mcp setup
 cdr mcp start
 ```
 
-如果你只是安装已发布的包，`pip install codegraphcontext` 就足够了。如果你在开发解析器密集型功能，并且还需要可选的解析依赖，请使用 `pip install -e ".[dev,parsing]"` 安装。
+如果你只是安装已发布的包，`pip install git+https://github.com/pearsonkyle/CodeGraphContext` 就足够了。如果你在开发解析器密集型功能，并且还需要可选的解析依赖，请使用 `pip install -e ".[dev,parsing]"` 安装。
 
 ---
 
@@ -417,7 +419,7 @@ python --version
 ### 步骤 1：安装 CodeGraphContext
 
 ```bash
-pip install codegraphcontext  # 安装 CodeGraphContext 及所需依赖
+pip install git+https://github.com/pearsonkyle/CodeGraphContext  # 安装 CodeGraphContext 及所需依赖
 ```
 
 此命令会安装 CodeGraphContext 及所有必需的依赖项。

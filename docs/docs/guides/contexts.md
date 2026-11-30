@@ -1,6 +1,6 @@
 # Configuration Contexts & Workspaces
 
-CodeGraphContext (CGC) uses a context resolution system to determine where graph database files are stored and resolved. This allows developers to isolate codebases, use named workspaces, or share a single global database.
+CodeDiffReview uses a context resolution system to determine where graph database files are stored and resolved. This allows developers to isolate codebases, use named workspaces, or share a single global database.
 
 ---
 

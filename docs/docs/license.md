@@ -1,6 +1,6 @@
 # License
 
-CodeGraphContext is licensed under the MIT License.
+CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext). Both are licensed under the MIT License, and the original copyright notice is kept.
 
 ```
 MIT License

@@ -1,6 +1,6 @@
 # Model Context Protocol Setup
 
-CodeGraphContext (CGC) implements the Model Context Protocol (MCP). This enables LLM-powered applications and IDE extensions to discover and invoke tools that fetch context directly from your code graph.
+CodeDiffReview implements the Model Context Protocol (MCP). This enables LLM-powered applications and IDE extensions to discover and invoke tools that fetch context directly from your code graph.
 
 ---
 
@@ -14,7 +14,7 @@ Run the wizard from your terminal:
 cdr mcp setup
 ```
 
-The wizard will locate configuration files for Claude Desktop, Cursor, and other compatible environments, and request permission to add CodeGraphContext as a local tool provider.
+The wizard will locate configuration files for Claude Desktop, Cursor, and other compatible environments, and request permission to add CodeDiffReview as a local tool provider.
 
 ---
 
@@ -45,7 +45,7 @@ Add the following key under the `mcpServers` object:
 }
 ```
 
-*Note: If you are running CGC in an isolated virtual environment or using `uvx`, adjust the command accordingly (e.g., using `uvx codegraphcontext mcp start`).*
+*Note: If you are running `cdr` in an isolated virtual environment or using `uvx`, adjust the command accordingly (e.g., using `uvx --from git+https://github.com/pearsonkyle/CodeGraphContext cdr mcp start`).*
 
 ---
 
@@ -56,7 +56,7 @@ Cursor supports local MCP servers via direct process execution:
 1. Open **Cursor Settings** (Preferences / Settings -> Features -> MCP).
 2. Click **+ Add New MCP Server**.
 3. Fill in the fields:
-   - **Name**: `CodeGraphContext`
+   - **Name**: `CodeDiffReview`
    - **Type**: `command`
    - **Command**: `cdr mcp start`
 4. Click **Save**.
