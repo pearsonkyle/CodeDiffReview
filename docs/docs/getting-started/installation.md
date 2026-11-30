@@ -3,7 +3,7 @@
 CodeDiffReview is packaged as a standard Python utility. The CLI and server components are installed using Python package managers, straight from the fork's GitHub repository.
 
 !!! note "Install from GitHub, not PyPI"
-    The `codegraphcontext` package on PyPI is the upstream CodeGraphContext project. It does not include the `cdr` command, `cdr explain-diff` or `cdr map`. Install from `git+https://github.com/pearsonkyle/CodeGraphContext` as shown below.
+    The `codegraphcontext` package on PyPI is the upstream CodeGraphContext project. It does not include the `cdr` command, `cdr explain-diff` or `cdr map`. Install from `git+https://github.com/pearsonkyle/CodeDiffReview` as shown below.
 
 ---
 
@@ -13,21 +13,21 @@ CodeDiffReview is packaged as a standard Python utility. The CLI and server comp
 If you use [uv](https://github.com/astral-sh/uv), you can run the CLI on demand without installing it globally:
 
 ```bash
-uvx --from git+https://github.com/pearsonkyle/CodeGraphContext cdr --help
+uvx --from git+https://github.com/pearsonkyle/CodeDiffReview cdr --help
 ```
 
 ### Method B: Isolated Global Installation via `pipx`
 To install the CLI in an isolated Python environment and make it globally available:
 
 ```bash
-pipx install git+https://github.com/pearsonkyle/CodeGraphContext
+pipx install git+https://github.com/pearsonkyle/CodeDiffReview
 ```
 
 ### Method C: Standard Package Installation via `pip`
 To install it in your active Python or virtual environment:
 
 ```bash
-pip install git+https://github.com/pearsonkyle/CodeGraphContext
+pip install git+https://github.com/pearsonkyle/CodeDiffReview
 ```
 
 All three methods install the `cdr` command. The older `cgc` and `codegraphcontext` commands are installed too, as aliases, so existing scripts and MCP client configs keep working.
@@ -36,7 +36,7 @@ All three methods install the `cdr` command. The older `cgc` and `codegraphconte
 
 ## 2. Database Driver Setup
 
-A standard installation resolves the drivers permitted by its Python and platform dependency markers. Avoid independently upgrading native drivers past the declared bounds; [pyproject.toml](https://github.com/pearsonkyle/CodeGraphContext/blob/main/pyproject.toml) is authoritative.
+A standard installation resolves the drivers permitted by its Python and platform dependency markers. Avoid independently upgrading native drivers past the declared bounds; [pyproject.toml](https://github.com/pearsonkyle/CodeDiffReview/blob/main/pyproject.toml) is authoritative.
 
 On Unix with Python 3.12+, the CLI tries available FalkorDB Lite first. It then considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. An explicit configuration can change this selection. See [Database Backends](../concepts/backends.md) and run `cdr doctor` to verify the actual engine.
 

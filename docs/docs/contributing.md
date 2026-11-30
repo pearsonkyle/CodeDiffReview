@@ -17,8 +17,8 @@ Thank you for your interest in contributing to CodeDiffReview. We welcome contri
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/pearsonkyle/CodeGraphContext.git
-   cd CodeGraphContext
+   git clone https://github.com/pearsonkyle/CodeDiffReview.git
+   cd CodeDiffReview
    ```
 
 2. **Initialize Virtual Environment**:

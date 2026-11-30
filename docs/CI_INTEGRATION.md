@@ -8,7 +8,7 @@ machine-readable output on a clean stdout and an opt-in non-zero exit code.
 ```yaml
 - name: Enforce complexity threshold
   run: |
-    pip install git+https://github.com/pearsonkyle/CodeGraphContext
+    pip install git+https://github.com/pearsonkyle/CodeDiffReview
     cdr index .
     cdr analyze complexity --threshold 10 --format json --fail-on-violations \
       | tee complexity-report.json

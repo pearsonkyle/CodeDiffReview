@@ -1,4 +1,4 @@
-> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeGraphContext`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeDiffReview`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
 
 # 🏗️ CodeGraphContext (CGC)
 
@@ -235,7 +235,7 @@ _உங்கள் தொகுதியில் CodeGraphContext ஐ பய�
 
 1.  **கருவிக்கட்டை நிறுவுங்கள்:**
     ```bash
-    pip install git+https://github.com/pearsonkyle/CodeGraphContext
+    pip install git+https://github.com/pearsonkyle/CodeDiffReview
     ```
 
 2.  **பிழையிலிருந்து விடுபடுங்கள் (கட்டளை கண்டுபிடிக்கப்படவில்லை):**
@@ -273,7 +273,7 @@ python --version
 ### படி 1: CodeGraphContext நிறுவுங்கள்
 
 ```bash
-pip install git+https://github.com/pearsonkyle/CodeGraphContext
+pip install git+https://github.com/pearsonkyle/CodeDiffReview
 ```
 
 இந்த கட்டளை CodeGraphContext மற்றும் அனைத்து தேவைப்பட்ட சார்பியங்களை நிறுவும்.

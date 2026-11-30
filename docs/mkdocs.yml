@@ -2,8 +2,8 @@ hooks:
   - hooks/mcp_catalog.py
 
 site_name: CodeDiffReview
-repo_url: https://github.com/pearsonkyle/CodeGraphContext
-repo_name: pearsonkyle/CodeGraphContext
+repo_url: https://github.com/pearsonkyle/CodeDiffReview
+repo_name: pearsonkyle/CodeDiffReview
 theme:
   name: material
   custom_dir: custom_theme

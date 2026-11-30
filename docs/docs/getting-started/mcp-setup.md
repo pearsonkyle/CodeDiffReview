@@ -45,7 +45,7 @@ Add the following key under the `mcpServers` object:
 }
 ```
 
-*Note: If you are running `cdr` in an isolated virtual environment or using `uvx`, adjust the command accordingly (e.g., using `uvx --from git+https://github.com/pearsonkyle/CodeGraphContext cdr mcp start`).*
+*Note: If you are running `cdr` in an isolated virtual environment or using `uvx`, adjust the command accordingly (e.g., using `uvx --from git+https://github.com/pearsonkyle/CodeDiffReview cdr mcp start`).*
 
 ---
 
