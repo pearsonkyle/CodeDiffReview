@@ -1,6 +1,6 @@
 # Indexing Source Code
 
-Indexing extracts syntactic structures and links semantic relationships within a codebase to populate the graph database. CodeGraphContext (CGC) supports multiple scan strategies.
+Indexing extracts syntactic structures and links semantic relationships within a codebase to populate the graph database. CodeDiffReview supports multiple scan strategies.
 
 ---
 

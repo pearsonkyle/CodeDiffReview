@@ -1,9 +1,9 @@
 hooks:
   - hooks/mcp_catalog.py
 
-site_name: CodeGraphContext
-repo_url: https://github.com/CodeGraphContext/CodeGraphContext
-repo_name: CodeGraphContext/CodeGraphContext
+site_name: CodeDiffReview
+repo_url: https://github.com/pearsonkyle/CodeGraphContext
+repo_name: pearsonkyle/CodeGraphContext
 theme:
   name: material
   custom_dir: custom_theme
@@ -39,6 +39,8 @@ nav:
     - Indexing Codebases: guides/indexing.md
     - Configuration Contexts: guides/contexts.md
     - Portable CGC Bundles: guides/bundles.md
+    - Explaining a Diff: guides/diff-review.md
+    - Repository Maps: guides/repo-maps.md
     - Interactive Visualization: guides/visualization.md
     - Datasource Indexing: guides/datasource-indexing.md
     - Developer Onboarding: guides/onboarding-codebase.md

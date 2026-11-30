@@ -1,6 +1,6 @@
-# Contributing to CodeGraphContext
+# Contributing to CodeDiffReview
 
-Thank you for your interest in contributing to CodeGraphContext (CGC). We welcome contributions from the community to improve the performance, language support, and tooling capabilities of the engine.
+Thank you for your interest in contributing to CodeDiffReview. We welcome contributions from the community to improve the performance, language support, and tooling capabilities of the engine.
 
 ---
 
@@ -17,7 +17,7 @@ Thank you for your interest in contributing to CodeGraphContext (CGC). We welcom
 
 1. **Clone the Repository**:
    ```bash
-   git clone https://github.com/CodeGraphContext/CodeGraphContext.git
+   git clone https://github.com/pearsonkyle/CodeGraphContext.git
    cd CodeGraphContext
    ```
 

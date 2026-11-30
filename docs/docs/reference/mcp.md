@@ -1,6 +1,6 @@
 # MCP workflows and result interpretation
 
-CodeGraphContext's MCP server is an interface to the same Python package used
+CodeDiffReview's MCP server is an interface to the same Python package used
 by the CLI. It accepts tool calls, schedules indexing jobs, and delegates
 parsing, graph writes and queries to shared components. It is not a CSV model
 training or forecasting service. Source repositories and portable graph
@@ -78,6 +78,12 @@ be a class/module disambiguator. It is not a database-context switch.
 
 ## Other tool families
 
+- **Change review:** `explain_diff` takes an optional `revspec` (a commit or a
+  range such as `main..HEAD`; omit it for uncommitted work), `repo_path`,
+  `depth` (1 to 5, default 2) and `format` (`json` or `markdown`). It is
+  read-only and deterministic. Callers come from the stored graph, so index the
+  repository first; a stale index can miss callers added since. See
+  [Explaining a Diff](../guides/diff-review.md).
 - **Jobs and lifecycle:** `list_jobs`, `list_watched_paths`,
   `list_indexed_repositories`, `delete_repository`. Deletion is destructive,
   requires explicit server opt-in, and should be scoped to the intended repo.

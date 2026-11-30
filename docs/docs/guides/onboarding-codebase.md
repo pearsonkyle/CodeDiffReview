@@ -1,6 +1,6 @@
 # Developer Onboarding & Code Tour
 
-Welcome to the CodeGraphContext (CGC) developer portal. This guide details the structural layout of the repository to help new contributors navigate the codebase, understand the interactions between components, and locate files when debugging or extending features.
+Welcome to the CodeDiffReview developer portal. This guide details the structural layout of the repository to help new contributors navigate the codebase, understand the interactions between components, and locate files when debugging or extending features.
 
 ---
 

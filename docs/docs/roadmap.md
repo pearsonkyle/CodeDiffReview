@@ -1,12 +1,12 @@
-# CodeGraphContext: 6-Month Evolution & Feature Roadmap
+# CodeDiffReview: 6-Month Evolution & Feature Roadmap
 
-CodeGraphContext (CGC) is a polyglot code intelligence tool that maps static codebases into queryable graph databases, exposing this context to AI assistants and developers. This document provides a complete inventory of CGC's existing features, details its current limitations, and outlines a comprehensive 6-month evolution path split into 50 distinct milestones.
+CodeDiffReview is a polyglot code intelligence tool that maps static codebases into queryable graph databases, exposing this context to AI assistants and developers. This document provides a complete inventory of CGC's existing features, details its current limitations, and outlines a comprehensive 6-month evolution path split into 50 distinct milestones.
 
 ---
 
 ## 1. Inventory of Current CGC Capabilities
 
-Below is the inventory of features currently implemented, shipped, and operational within the CodeGraphContext codebase:
+Below is the inventory of features currently implemented, shipped, and operational within the CodeDiffReview codebase:
 
 ### 1.1 Ingestion & Parsing
 - **Polyglot Tree-Sitter Parsers**: Parser classes for 20 target languages:

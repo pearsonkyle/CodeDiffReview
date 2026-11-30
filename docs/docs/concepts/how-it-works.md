@@ -1,6 +1,6 @@
 # How Ingestion Works
 
-This guide explains how CodeGraphContext (CGC) parses source files, maps structural relationships, updates indices incrementally, and serves queries.
+This guide explains how CodeDiffReview parses source files, maps structural relationships, updates indices incrementally, and serves queries.
 
 ---
 

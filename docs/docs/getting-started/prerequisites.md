@@ -1,6 +1,6 @@
 # System Prerequisites
 
-CodeGraphContext (CGC) can run locally with an embedded graph engine or connect to a graph server. To ensure a successful installation, understand the primary roles and requirements of the environment.
+CodeDiffReview can run locally with an embedded graph engine or connect to a graph server. To ensure a successful installation, understand the primary roles and requirements of the environment.
 
 ---
 
@@ -34,7 +34,7 @@ Choose an embedded engine for local use or configure a server connection. [Datab
 
 ## Development Environment Interfaces
 
-To use CodeGraphContext inside your coding workflow, ensure you have an MCP-compliant workspace interface, such as:
+To use CodeDiffReview inside your coding workflow, ensure you have an MCP-compliant workspace interface, such as:
 
 - **Cursor IDE** (Native MCP Support)
 - **VS Code** (with the Continue or similar MCP extension)

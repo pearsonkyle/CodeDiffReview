@@ -1,3 +1,5 @@
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeGraphContext`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+
 # 🏗️ CodeGraphContext (CGC)
 
 **Превратите репозитории кода в запрашиваемый граф для ИИ-агентов.**
@@ -209,7 +211,7 @@ _Если вы используете CodeGraphContext в своем проек�
 ## Быстрый старт
 ### Установка основного инструментария
 ```bash
-pip install codegraphcontext
+pip install git+https://github.com/pearsonkyle/CodeGraphContext
 ```
 
 ### Если команда 'cdr' не найдена, выполните скрипт исправления в одну строку:
@@ -242,7 +244,7 @@ CodeGraphContext функционирует в **двух режимах**, ко
 
 ### Установка (Оба режима)
 
-1.  **Установка:** `pip install codegraphcontext`
+1.  **Установка:** `pip install git+https://github.com/pearsonkyle/CodeGraphContext`
     <details>
     <summary>⚙️ Решение проблем: Если команда <code>cdr</code> не найдена</summary>
 
