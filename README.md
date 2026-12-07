@@ -1,6 +1,6 @@
 # 🔍 CodeDiffReview
 
-**CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) (MIT) that adds graph-backed diff review and repository maps:** [`cdr explain-diff`](#-explain-a-diff-or-merge-request) and [`cdr map`](#️-map-the-repository). The command, the Python package and everything below are CodeGraphContext's, so its docs and links still apply.
+**CodeDiffReview is a fork of [CodeGraphContext](https://github.com/CodeGraphContext/CodeGraphContext) (MIT) that adds graph-backed diff review and repository maps:** [`cdr explain-diff`](#explain-a-diff-or-merge-request) and [`cdr map`](#map-the-repository). The command, the Python package and everything below are CodeGraphContext's, so its docs and links still apply.
 
 ---
 
@@ -82,8 +82,8 @@ CodeGraphContext indexes source code into a property graph of files, symbols, ca
 - [Quick start](#quick-start)
 - [Connect an AI assistant](#connect-an-ai-assistant)
 - [Features and workflows](#features-and-workflows)
-- [Explain a diff or merge request](#-explain-a-diff-or-merge-request)
-- [Map the repository](#️-map-the-repository)
+- [Explain a diff or merge request](#explain-a-diff-or-merge-request)
+- [Map the repository](#map-the-repository)
 - [Supported languages and formats](#supported-languages-and-formats)
 - [Database options](#database-options)
 - [SCIP indexing](#scip-indexing-optional)
@@ -188,7 +188,7 @@ node_modules/
 
 Context-level ignore files and configuration also affect scope. See the [indexing guide](docs/docs/guides/indexing.md).
 
-## 🔍 Explain a diff or merge request
+## Explain a diff or merge request
 > `cdr explain-diff` reads a commit, a branch range or your uncommitted work and explains it with the graph: what changed at the symbol level, who calls it from outside the diff, what may break, and which order to read it in. No LLM is involved.
 
 ```bash
@@ -218,7 +218,7 @@ What it reports:
 
 The same explanation is available to AI assistants as the `explain_diff` MCP tool (JSON or Markdown).
 
-## 🗺️ Map the repository
+## Map the repository
 > `cdr map --open` writes one self-contained HTML file with two views of an indexed repository.
 
 The **architecture map** groups files by directory and joins areas whose code calls each other. Click a file to light up every file that calls into it, zoom in to read the smaller areas, and drag to move around:
