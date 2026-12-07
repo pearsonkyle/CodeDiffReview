@@ -1,43 +1,27 @@
 # Model Context Protocol Setup
 
-CodeDiffReview implements the Model Context Protocol (MCP). This enables LLM-powered applications and IDE extensions to discover and invoke tools that fetch context directly from your code graph.
+CGC exposes graph search, analysis, indexing, and management tools through MCP. For local clients, use the stdio launch command `cdr mcp start`. For a network client, use the [HTTP gateway](../reference/api.md).
 
----
+## Automated setup
 
-## 1. Automated Setup (Recommended)
-
-CGC includes an interactive wizard that detects supported IDEs and applications on your system and configures their MCP client settings automatically.
-
-Run the wizard from your terminal:
+Install CGC in the environment where the client will run it, then launch:
 
 ```bash
 cdr mcp setup
 ```
 
-The wizard will locate configuration files for Claude Desktop, Cursor, and other compatible environments, and request permission to add CodeDiffReview as a local tool provider.
+The wizard generates a reference `mcp.json` in the current directory and offers client configuration for its supported integrations. Review the generated command, environment, database choice, and destination. Client formats change independently of CGC; if the installed client does not recognize the generated entry, use its current vendor instructions below.
 
----
+The generated file can contain database credentials copied into its `env` object. Keep it out of source control when it contains private configuration. An embedded database does not require Neo4j credentials.
 
-## 2. Manual Client Configuration
+## Local launch configuration
 
-If you prefer to configure your workspace manually, refer to the client configurations below.
-
-### Claude Desktop
-
-To configure Claude Desktop to run the local CGC server, add a configuration entry to the `claude_desktop_config.json` file.
-
-#### Configuration File Locations:
-- **Linux**: `~/.config/Claude/claude_desktop_config.json`
-- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-
-#### Configuration Schema:
-Add the following key under the `mcpServers` object:
+For clients that use an `mcpServers` object, such as Cursor and Claude Desktop, merge this entry into the existing client configuration:
 
 ```json
 {
   "mcpServers": {
-    "codegraphcontext": {
+    "CodeGraphContext": {
       "command": "cdr",
       "args": ["mcp", "start"]
     }
@@ -45,48 +29,40 @@ Add the following key under the `mcpServers` object:
 }
 ```
 
-*Note: If you are running `cdr` in an isolated virtual environment or using `uvx`, adjust the command accordingly (e.g., using `uvx --from git+https://github.com/pearsonkyle/CodeDiffReview cdr mcp start`).*
+Use the absolute path to `cdr` if the client does not inherit your shell's `PATH`. For a virtual environment, this is its `bin/cdr` on Unix or `Scripts/cdr.exe` on Windows. A `pipx` installation also exposes a `cdr` executable; it does not require adding a `pipx run` wrapper or unrelated server credentials.
 
----
-
-### Cursor IDE
-
-Cursor supports local MCP servers via direct process execution:
-
-1. Open **Cursor Settings** (Preferences / Settings -> Features -> MCP).
-2. Click **+ Add New MCP Server**.
-3. Fill in the fields:
-   - **Name**: `CodeDiffReview`
-   - **Type**: `command`
-   - **Command**: `cdr mcp start`
-4. Click **Save**.
-
----
-
-### OpenCode
-
-OpenCode manages MCP in its own UI. Follow the vendor's guide at [OpenCode MCP servers](https://opencode.ai/docs/ko/mcp-servers/#_top) to register a stdio server.
-
-Use the following configuration details:
-- **Type**: `stdio`
-- **Command**: `cdr`
-- **Arguments**: `mcp start`
-
-*Note: Ensure your database credentials and configurations match what `cdr mcp setup` generated (usually in `~/.codegraphcontext/.env`).*
-
----
-
-### VS Code (via Continue extension)
-
-If you use VS Code with the [Continue.dev](https://continue.dev) plugin:
-
-1. Open your Continue configuration file (`~/.continue/config.json`).
-2. Add the server details inside the `contextProviders` or `mcp` settings array:
+For execution through uv, the server entry can instead use:
 
 ```json
 {
-  "mcp": {
-    "codegraphcontext": {
+  "mcpServers": {
+    "CodeGraphContext": {
+      "command": "uvx",
+      "args": ["codegraphcontext", "mcp", "start"]
+    }
+  }
+}
+```
+
+The client normally starts and owns the process. Running another `cdr mcp start` in a terminal starts a separate server; it does not connect that terminal to the client's session and can contend for the same embedded store.
+
+## Client destinations
+
+| Client | Configuration guidance |
+| --- | --- |
+| Cursor | Project `.cursor/mcp.json` or user `~/.cursor/mcp.json`; uses `mcpServers`. See [Cursor's MCP guide](https://cursor.com/guides/coding-agent-mcp). |
+| Claude Desktop | Open the app's developer MCP configuration and add the local server entry. Use the app's configuration destination and restart/reload it after editing. |
+| VS Code | Use **MCP: Add Server** and select a stdio command. Current Copilot and editor-managed configurations have different destinations and schemas; see the [configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration). |
+| OpenCode | Add a local server with `opencode mcp add CodeGraphContext -- cdr mcp start`. Current configuration uses `mcp.servers` and a command array; see [OpenCode MCP servers](https://opencode.ai/docs/mcp-servers). |
+| Other clients | Configure a local stdio server whose executable is `cdr` and arguments are `mcp`, `start`, using that client's schema. |
+
+For VS Code's **editor-managed** `.vscode/mcp.json` format, the entry is:
+
+```json
+{
+  "servers": {
+    "CodeGraphContext": {
+      "type": "stdio",
       "command": "cdr",
       "args": ["mcp", "start"]
     }
@@ -94,24 +70,24 @@ If you use VS Code with the [Continue.dev](https://continue.dev) plugin:
 }
 ```
 
----
+Do not place this `servers` object into a client expecting `mcpServers`. VS Code's current portable Copilot configuration uses `mcpServers`; the vendor reference explains which file the active harness reads.
 
-## 3. Verifying Tool Connectivity
+## Verify connectivity
 
-After restarting your IDE or Claude Desktop app, verify that the 21 MCP tools are active. You should see commands like:
+Reload the client's MCP connection and inspect its tool list. The connected server's `tools/list` is authoritative. The [generated catalog](../reference/mcp-catalog.md) documents the source registry without relying on a manually maintained tool count.
 
-- `find_code` (Keyword search across symbols and file contents)
-- `analyze_code_relationships` (Lookup callers, callees, and inheritance paths)
-- `execute_cypher_query` (Execute direct database Cypher statements)
+A useful first session is:
 
-You can verify it by prompting the assistant:
-> "Analyze the call path between the `process_data` and `db_commit` functions in my current codebase."
+1. Call `add_code_to_graph` with an absolute `repo_path` accessible to the server.
+2. Poll `check_job_status` until the job completes or fails.
+3. Call `find_code` for a known symbol in that repository.
+4. Call `analyze_code_relationships` for a known caller or call chain, checking the returned source paths.
 
----
+See [MCP workflows](../reference/mcp.md) and the [cookbook](../cookbook.md) for exact arguments. Repository filtering and database-context selection are different: `repo_path` filters the active store; `switch_context` changes stores.
 
-## 4. Connection Troubleshooting
+## Troubleshooting
 
-If the tools do not load:
-1. **Command Resolution**: Verify that the `cdr` command is present in your system's global `PATH`. If you installed via a virtual environment, use the absolute path to the executable (e.g., `/usr/local/bin/cgc` or `/home/user/.local/bin/cgc`).
-2. **Process Integrity**: Test starting the server manually in your shell by running `cdr mcp start`. It should listen on standard input/output (stdin/stdout) for JSON-RPC messages and not exit immediately.
-3. **Database Selection**: Ensure your default database is configured and has indexed data. Run `cdr doctor` to verify configuration.
+- **Executable missing:** run `command -v cdr` on Unix or `where cdr` in Windows Command Prompt, then use that absolute executable path.
+- **Server exits:** run `cdr mcp start` manually to inspect startup errors. A healthy stdio server waits for protocol input; it does not open a chat interface.
+- **No tools or wrong arguments:** inspect client logs, disabled-tool settings, and the installed server's `tools/list`.
+- **No data:** check the selected backend/context and wait for indexing completion. See [configuration](../reference/config.md) and [process ownership](../reference/mcp-operating-notes.md#memory-response-limits-and-ownership).

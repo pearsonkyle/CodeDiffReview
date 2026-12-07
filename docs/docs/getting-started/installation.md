@@ -38,7 +38,13 @@ All three methods install the `cdr` command. The older `cgc` and `codegraphconte
 
 A standard installation resolves the drivers permitted by its Python and platform dependency markers. Avoid independently upgrading native drivers past the declared bounds; [pyproject.toml](https://github.com/pearsonkyle/CodeDiffReview/blob/main/pyproject.toml) is authoritative.
 
-On Unix with Python 3.12+, the CLI tries available FalkorDB Lite first. It then considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. An explicit configuration can change this selection. See [Database Backends](../concepts/backends.md) and run `cdr doctor` to verify the actual engine.
+On Windows and on Python 3.10/3.11, CGC includes and selects Relate by default. On Linux/macOS with Python 3.12+, CGC tries available FalkorDB Lite first. If Lite is unavailable there, it considers available KuzuDB and LadybugDB engines before configured graph servers. Kuzu is excluded from CGC installs on macOS/Windows with Python 3.14+, where Ladybug provides an embedded alternative. Saved choices and existing contexts are preserved. See [Database Backends](../concepts/backends.md) and run `cdr doctor` to verify the actual engine.
+
+| Platform | Python 3.10 / 3.11 | Python 3.12+ |
+| --- | --- | --- |
+| Windows | Relate | Relate |
+| Linux | Relate | FalkorDB Lite |
+| macOS | Relate | FalkorDB Lite |
 
 Native parser grammars can require a first-use download. Prepare them before an offline demo using the [grammar cache guidance](../reference/mcp-operating-notes.md#first-use-grammars-and-offline-work).
 
@@ -46,12 +52,16 @@ Native parser grammars can require a first-use download. Prepare them before an 
 
 ## 3. Configuring the Default Backend
 
+Relate is included on Windows and Python 3.10/3.11. To use it on Linux/macOS with Python 3.12+, install `pip install 'codegraphcontext[relate]'`.
+See the [Relate guide](../guides/relate.md) for persistent stores and process ownership.
+
 Set your preferred default database backend in the global configuration:
 
 ```bash
-cdr config db falkordb          # FalkorDB Lite (default on Unix when falkordblite is installed)
+cdr config db falkordb         # FalkorDB Lite (Unix default on Python 3.12+)
 cdr config db kuzudb          # KuzuDB (where a compatible driver is available)
 cdr config db ladybugdb       # LadybugDB
+cdr config db relate          # Relate (Windows and Python 3.10/3.11 default)
 cdr config db falkordb-remote # Remote FalkorDB server
 cdr config db neo4j           # Neo4j
 cdr config db nornic          # Nornic (Neo4j-compatible)

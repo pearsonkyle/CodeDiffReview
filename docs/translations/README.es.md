@@ -1,6 +1,8 @@
-> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cgc` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeDiffReview`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
+> **CodeDiffReview:** this translation describes the upstream CodeGraphContext features. The fork adds the `cdr` command (`cdr` still works as an alias), `cdr explain-diff` and `cdr map`, and is installed with `pip install git+https://github.com/pearsonkyle/CodeDiffReview`. See the [English README](../../README.md) and the [docs](../docs/index.md) for these features.
 
 > **Nota:** Esta es una traducción parcial. Para la documentación completa y actualizada, consulta la versión en inglés: [../../README.md](../../README.md)
+
+> Community translation; this text can trail the current implementation. For current commands, backend defaults, and language coverage, use the [English README](../../README.md) and [documentation](https://codegraphcontext.github.io/). Translation updates are welcome.
 
 # 🏗️ CodeGraphContext (CGC)
 
@@ -58,7 +60,7 @@
 
 1. **Instala el toolkit:**
 ```bash
-pip install git+https://github.com/pearsonkyle/CodeDiffReview
+pip install codegraphcontext
 ```
 
 2. **Solución de problemas (Comando no encontrado):** Si el comando `codegraphcontext` no se encuentra, ejecuta esta solución:
