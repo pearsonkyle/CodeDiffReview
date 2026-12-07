@@ -1,0 +1,99 @@
+#!/bin/bash
+# Run cdr, or its MCP server, in Docker with your repositories mounted.
+#
+#   cdr-docker mcp                      stdio MCP server (for an MCP client config)
+#   cdr-docker index .                  any cdr command
+#   cdr-docker explain-diff main..HEAD -f markdown
+#   cdr-docker viz                      graph viewer on http://127.0.0.1:8080
+#   cdr-docker shell                    bash inside the image
+#
+# Settings (environment variables):
+#   CDR_REPOS         Directories to mount, separated by ':' (default: the
+#                     current directory). Each is mounted at the SAME path it
+#                     has on the host, so paths an MCP client sends, paths in
+#                     the graph and paths on your machine all agree.
+#   CDR_READ_ONLY=1   Mount the repositories read-only.
+#   CDR_DOCKER_IMAGE  Image to run (default: codediffreview:latest; build it
+#                     with `docker build -t codediffreview .`).
+#   CDR_DATA_VOLUME   Volume or host directory for the graph and config
+#                     (default: the named volume cdr-data).
+#   CDR_DOCKER_ARGS   Extra `docker run` arguments, split on spaces.
+#
+# Database settings (DEFAULT_DATABASE, NEO4J_*, FALKORDB_*, CGC_*) set in your
+# environment are passed by name, so secrets never appear on the command line.
+# A database on the host is reachable as host.docker.internal.
+set -euo pipefail
+
+IMAGE="${CDR_DOCKER_IMAGE:-codediffreview:latest}"
+DATA="${CDR_DATA_VOLUME:-cdr-data}"
+HOME_IN_IMAGE=/home/cgc
+
+repos=()
+IFS=':' read -r -a requested <<< "${CDR_REPOS:-$PWD}"
+for dir in "${requested[@]}"; do
+    [ -n "$dir" ] || continue
+    if [ ! -d "$dir" ]; then
+        echo "cdr-docker: skipping $dir (not a directory)" >&2
+        continue
+    fi
+    repos+=("$(cd "$dir" && pwd -P)")
+done
+if [ ${#repos[@]} -eq 0 ]; then
+    echo "cdr-docker: no repository directory to mount; set CDR_REPOS" >&2
+    exit 2
+fi
+
+suffix=""
+[ "${CDR_READ_ONLY:-0}" = "1" ] && suffix=":ro"
+
+args=(--rm)
+for dir in "${repos[@]}"; do
+    args+=(-v "$dir:$dir$suffix")
+done
+args+=(-v "$DATA:$HOME_IN_IMAGE/.codegraphcontext")
+allowed="$(IFS=':'; echo "${repos[*]}")"
+args+=(-e "CGC_ALLOWED_ROOTS=$allowed" -e "HOME=$HOME_IN_IMAGE")
+
+# Work where the caller is when that is mounted, else in the first repository.
+here="$(pwd -P)"
+workdir="${repos[0]}"
+for dir in "${repos[@]}"; do
+    case "$here/" in "$dir"/*) workdir="$here" ;; esac
+done
+args+=(-w "$workdir")
+
+# Run as the calling user so files written into the repos (hooks, reports,
+# .cgcignore) belong to them and git trusts the checkout.
+args+=(--user "$(id -u):$(id -g)")
+args+=(--add-host "host.docker.internal:host-gateway")
+
+for name in $(compgen -e); do
+    case "$name" in
+        CGC_ALLOWED_ROOTS) ;;
+        DEFAULT_DATABASE|NEO4J_*|FALKORDB_*|CGC_*|SCIP_INDEXER) args+=(-e "$name") ;;
+    esac
+done
+if [ -n "${CDR_DOCKER_ARGS:-}" ]; then
+    read -r -a extra <<< "$CDR_DOCKER_ARGS"
+    args+=("${extra[@]}")
+fi
+
+mode="${1:-help}"
+case "$mode" in
+    mcp)
+        # -i keeps stdin open for JSON-RPC; never -t, it would corrupt the stream.
+        exec docker run -i --init "${args[@]}" "$IMAGE" cdr mcp start
+        ;;
+    viz)
+        exec docker run -i --init -p 127.0.0.1:8080:8080 "${args[@]}" "$IMAGE" \
+            cdr visualize --host 0.0.0.0 --port 8080
+        ;;
+    shell)
+        exec docker run -it "${args[@]}" "$IMAGE" bash
+        ;;
+    *)
+        tty=(-i)
+        [ -t 0 ] && [ -t 1 ] && tty=(-it)
+        exec docker run "${tty[@]}" "${args[@]}" "$IMAGE" cdr "$@"
+        ;;
+esac

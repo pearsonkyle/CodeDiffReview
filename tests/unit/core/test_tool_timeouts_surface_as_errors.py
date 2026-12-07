@@ -47,7 +47,7 @@ ARGS = {
     "analyze_code_relationships": [
         {"query_type": qt, "target": t} for qt, t in [
             ("find_callers", "f"), ("find_callees", "f"), ("find_all_callers", "f"), ("find_all_callees", "f"),
-            ("call_chain", "a->b"), ("find_importers", "m"), ("class_hierarchy", "K"), ("dead_code", "x"),
+            ("call_chain", "a->b"), ("find_importers", "m"), ("class_hierarchy", "K"),
             ("module_deps", "m"), ("who_modifies", "v"), ("overrides", "f"), ("variable_scope", "v")]
     ],
     "execute_cypher_query": [{"cypher_query": "MATCH (n) RETURN n"}],

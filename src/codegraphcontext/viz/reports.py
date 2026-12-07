@@ -407,6 +407,9 @@ def diff_report_payload(result: DiffExplanation, snapshot: RepoSnapshot) -> dict
             for sym in result.reading_order[:40]
         ],
         "order_total": len(result.reading_order),
+        "priority": [r.to_dict() for r in result.risk if r.score > 0][:10],
+        "partners": [h.to_dict() for h in result.partners[:12]],
+        "run_tests": result.tests.to_dict(),
         "lanes": [{"name": k, "status": v.status, "reason": v.reason} for k, v in result.lanes.items()],
     }
 

@@ -36,31 +36,38 @@ RUN pip install --no-cache-dir --upgrade pip setuptools wheel && \
 FROM python:3.12-slim
 
 # OCI Annotations
-ARG CGC_VERSION=0.4.19
-LABEL org.opencontainers.image.title="CodeGraphContext"
-LABEL org.opencontainers.image.description="Turn code repositories into a queryable graph for AI agents"
-LABEL org.opencontainers.image.url="https://github.com/CodeGraphContext/CodeGraphContext"
-LABEL org.opencontainers.image.source="https://github.com/CodeGraphContext/CodeGraphContext"
+ARG CGC_VERSION=0.9.0
+LABEL org.opencontainers.image.title="CodeDiffReview"
+LABEL org.opencontainers.image.description="Code graph, diff review and repository maps for AI agents (a CodeGraphContext fork)"
+LABEL org.opencontainers.image.url="https://github.com/pearsonkyle/CodeDiffReview"
+LABEL org.opencontainers.image.source="https://github.com/pearsonkyle/CodeDiffReview"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.version="${CGC_VERSION}"
 
-# Install runtime dependencies (git for code fetching, curl for healthchecks/tools)
-RUN apt-get update && apt-get install -y \
+# Runtime tools: git for explain-diff, history and hooks; curl for healthchecks.
+RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+
+# Mounted repositories are owned by whoever runs the container (often a host
+# UID with no account here); git must still read them.
+RUN git config --system --add safe.directory '*'
 
 # Create a non-root user for security
 RUN groupadd -r cgc && useradd -r -g cgc -u 1000 cgc
 
-# Set working directories and permissions
+# Set working directories and permissions. HOME stays writable for any UID so
+# `docker run --user "$(id -u):$(id -g)"` (what scripts/cdr-docker does) works.
 RUN mkdir -p /workspace /home/cgc/.codegraphcontext && \
-    chown -R cgc:cgc /workspace /home/cgc
+    chown -R cgc:cgc /workspace /home/cgc && \
+    chmod 1777 /home/cgc && chmod 0777 /home/cgc/.codegraphcontext
 
 # Copy built python packages and executables
 COPY --from=python-builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=python-builder /usr/local/bin/cgc /usr/local/bin/cgc
-COPY --from=python-builder /usr/local/bin/codegraphcontext /usr/local/bin/codegraphcontext
+# Every console script: cdr, and the cgc / codegraphcontext aliases.
+COPY --from=python-builder /usr/local/bin /usr/local/bin
 
 # Copy source code (this contains the mcp server files, etc)
 COPY --from=python-builder /app/src /app/src
@@ -83,6 +90,7 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV CGC_HOME=/home/cgc/.codegraphcontext
 ENV PYTHONPATH=/app/src
+ENV HOME=/home/cgc
 
 # Expose port for the visualization server
 EXPOSE 8080
@@ -92,7 +100,7 @@ WORKDIR /workspace
 
 # Health check to verify CLI runs correctly
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-    CMD ["cgc", "--version"]
+    CMD ["cdr", "--version"]
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["cgc", "help"]
+CMD ["cdr", "help"]

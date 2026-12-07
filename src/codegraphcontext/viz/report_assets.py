@@ -512,6 +512,14 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       app.appendChild(card);
     }
 
+    if (DATA.priority && DATA.priority.length > 1) {
+      app.appendChild(h("h3", {}, "Review these files first"));
+      app.appendChild(h("p", {cls: "lead"}, "Priority from 0 to 10, from reach, complexity, churn and co-change history."));
+      app.appendChild(h("div", {cls: "card"}, DATA.priority.map(function (r) {
+        return h("div", {cls: "row"}, [h("span", {cls: "k mono"}, r.path), h("span", {cls: "v"}, r.score.toFixed(1) + (r.reasons.length ? " · " + r.reasons.join("; ") : ""))]);
+      })));
+    }
+
     var left = h("div"), right = h("div");
     left.appendChild(h("h3", {}, "Suggested reading order"));
     left.appendChild(h("p", {cls: "lead"}, "Callees before callers, one independent change at a time."));
@@ -538,6 +546,20 @@ PAGE_TEMPLATE = r"""<!DOCTYPE html>
       return h("div", {cls: "row"}, [h("span", {cls: "k"}, (i + 1) + ". " + g.slice(0, 3).join(", ") + (g.length > 3 ? " +" + (g.length - 3) : "")), h("span", {cls: "v"}, plural(g.length, "file"))]);
     }).concat(DATA.tests && DATA.tests.length ? [h("div", {cls: "muted"}, plural(DATA.tests.length, "test file") + " changed alongside: " + clip(DATA.tests.join(", "), 160))] : [])
       .concat(DATA.ungrouped.length ? [h("div", {cls: "muted"}, plural(DATA.ungrouped.length, "non-code file") + ": " + clip(DATA.ungrouped.join(", "), 160))] : [])));
+    if (DATA.partners && DATA.partners.length) {
+      right.appendChild(h("h3", {}, "Usually changes with these, but not in this diff"));
+      right.appendChild(h("div", {cls: "card"}, DATA.partners.map(function (p) {
+        return h("div", {cls: "row"}, [h("span", {cls: "k mono"}, p.partner), h("span", {cls: "v"}, "with " + p.path + " · " + p.shared_commits + "/" + p.commits + " commits")]);
+      })));
+    }
+    var RT = DATA.run_tests;
+    if (RT && (RT.tests.length || RT.untested.length)) {
+      right.appendChild(h("h3", {}, "Tests to run"));
+      var testRows = RT.tests.slice(0, 15).map(function (t) { return h("div", {cls: "row"}, [h("span", {cls: "k mono"}, t.path), h("span", {cls: "v"}, t.reasons.join("; "))]); });
+      if (RT.command) testRows.push(h("div", {cls: "muted mono"}, RT.command));
+      if (RT.untested.length) testRows.push(h("div", {cls: "muted"}, "No test found for: " + clip(RT.untested.join(", "), 160)));
+      right.appendChild(h("div", {cls: "card"}, testRows));
+    }
     var gaps = DATA.lanes.filter(function (l) { return l.status !== "available"; });
     if (gaps.length) {
       right.appendChild(h("h3", {}, "Not checked"));

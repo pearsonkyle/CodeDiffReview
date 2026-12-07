@@ -80,7 +80,9 @@ be a class/module disambiguator. It is not a database-context switch.
 - **Change review:** `explain_diff` takes an optional `revspec` (a commit or a
   range such as `main..HEAD`; omit it for uncommitted work), `repo_path`,
   `depth` (1 to 5, default 2) and `format` (`json` or `markdown`). It is
-  read-only and deterministic. Callers come from the stored graph, so index the
+  read-only and deterministic. Beside symbols and callers it returns
+  `review_priority`, `tests` (with a `pytest` command when possible) and
+  `co_change` partners missing from the diff. Callers come from the stored graph, so index the
   repository first; a stale index can miss callers added since. See
   [Explaining a Diff](../guides/diff-review.md).
 - **Jobs and lifecycle:** `list_jobs`, `list_watched_paths`,
@@ -126,3 +128,10 @@ budget. The stricter nonzero value wins. A truncated preview is not the full
 result; narrow the query or increase the configured budget. Optional GCF
 encoding applies to stdio, while HTTP returns JSON. Size savings vary with
 response shape; no fixed token reduction or model-accuracy benefit is implied.
+
+## Removed duplicates
+
+`analyze_code_relationships` no longer accepts `dead_code` or `find_complexity`:
+they ran the same queries as `find_dead_code` and `find_most_complex_functions`
+without those tools' options. A call that still uses them gets an error that
+names the tool to call instead.

@@ -134,3 +134,49 @@ def test_headline_uses_singular_for_one(git_repo, source_parser):
     git_repo.write("solo.py", "def a(x, y):\n    return x + y\n")
     result = DiffExplainer(git_repo.root, source_parser, None).explain(None)
     assert result.headline().startswith("1 file and 1 symbol changed")
+
+
+def test_explanation_carries_review_priority_tests_and_partners(git_repo, source_parser):
+    git_repo.write("shop/cart.py", BASE)
+    git_repo.write("shop/checkout.py", "from shop.cart import total\n\ndef pay(x):\n    return total(x, 1)\n")
+    git_repo.write("shop/prices.json", "{}\n")
+    git_repo.write("tests/test_cart.py", "def test_total():\n    assert True\n")
+    git_repo.commit("base")
+    for i in range(3):
+        git_repo.write("shop/cart.py", BASE + f"\n# rev {i}\n")
+        git_repo.write("shop/prices.json", f'{{"rev": {i}}}\n')
+        git_repo.commit(f"cart and prices {i}")
+    git_repo.write("shop/cart.py", HEAD)
+    git_repo.write("CHANGELOG.md", "cart total drops tax\n")
+    git_repo.commit("change cart without prices")
+
+    result = DiffExplainer(git_repo.root, source_parser, Reader()).explain("HEAD")
+
+    assert [h.partner for h in result.partners] == ["shop/prices.json"]
+    assert result.lanes["history"].status == "available"
+    assert [t.path for t in result.tests.tests] == ["tests/test_cart.py"]
+    assert result.risk[0].path == "shop/cart.py" and "may break 1 caller" in result.risk[0].reasons
+    assert result.stats["tests_to_run"] == 1
+    assert result.stats["missing_partners"] == 1
+
+    payload = result.to_dict()
+    json.dumps(payload)
+    assert payload["tests"]["command"] == "pytest tests/test_cart.py"
+    assert payload["co_change"][0]["partner"] == "shop/prices.json"
+    assert payload["review_priority"][0]["path"] == "shop/cart.py"
+
+    md = render_markdown(result)
+    assert "### Review these files first" in md
+    assert "### Usually changes with these, but not in this diff" in md
+    assert "### Tests to run" in md and "pytest tests/test_cart.py" in md
+    text = render_text(result)
+    assert "tests to run: pytest tests/test_cart.py" in text
+    assert "usually changes with shop/prices.json" in text
+
+
+def test_untested_files_are_named_without_a_gap(git_repo, source_parser):
+    git_repo.write("solo.py", "def a(x):\n    return x\n")
+    git_repo.commit("one")
+    git_repo.write("solo.py", "def a(x, y):\n    return x + y\n")
+    md = render_markdown(DiffExplainer(git_repo.root, source_parser, None).explain(None))
+    assert "### Tests to run\n\nNo test found for: `solo.py`" in md

@@ -134,3 +134,19 @@ def test_unknown_revision_raises(git_repo):
     git_repo.commit("root")
     with pytest.raises(GitError):
         resolve_revisions(git_repo.root, "does-not-exist")
+
+
+def test_toplevel_error_keeps_gits_reason(tmp_path, monkeypatch):
+    import pytest
+
+    from codegraphcontext.diff import service
+    from codegraphcontext.diff.git_diff import GitError
+
+    def refuse(repo, args, **kwargs):
+        raise GitError("detected dubious ownership in repository at '/x'")
+
+    monkeypatch.setattr(service, "run_git", refuse)
+    with pytest.raises(GitError) as err:
+        service.git_toplevel(tmp_path)
+    assert "dubious ownership" in str(err.value)
+    assert "safe.directory" in str(err.value)

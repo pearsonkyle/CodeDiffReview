@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Literal, Optional
 
 from .git_diff import FileChange, RevisionPair, parse_unified_diff, read_blob, resolve_revisions, run_git, unified_diff
+from .history import CoChangeHint, missing_partners, read_history, tracked_files
 from .impact import ChangeGroups, GraphReader, SymbolImpact, analyze_impact, group_changed_files, reading_order
 from .parsing import SourceParser
+from .risk import FileRisk, rank_files
 from .symbols import ChangedSymbol, classify_file_changes
+from .tests_to_run import TestSelection, select_tests
 
 LaneStatus = Literal["available", "partial", "unavailable", "skipped"]
 
@@ -80,6 +83,9 @@ class DiffExplanation:
     reading_order: list[ChangedSymbol]
     lanes: dict[str, Lane]
     stats: dict[str, int] = field(default_factory=dict)
+    tests: TestSelection = field(default_factory=lambda: TestSelection(tests=[], untested=[]))
+    partners: list[CoChangeHint] = field(default_factory=list)
+    risk: list[FileRisk] = field(default_factory=list)
 
     @property
     def working_tree(self) -> bool:
@@ -125,6 +131,9 @@ class DiffExplanation:
             "complex": [s.to_dict() for s in self.complex_symbols],
             "groups": self.groups.to_dict(),
             "reading_order": [{"path": s.path, "symbol": s.qualname, "change": s.change} for s in self.reading_order],
+            "review_priority": [r.to_dict() for r in self.risk],
+            "tests": self.tests.to_dict(),
+            "co_change": [h.to_dict() for h in self.partners],
         }
 
 
@@ -182,7 +191,8 @@ class DiffExplainer:
     def explain(self, revspec: Optional[str] = None, depth: int = 2) -> DiffExplanation:
         pair = resolve_revisions(self.repo_root, revspec)
         changes = parse_unified_diff(unified_diff(self.repo_root, pair))
-        churn = file_churn(self.repo_root, pair.base_sha)
+        history = read_history(self.repo_root, pair.base_sha)
+        churn = history.churn
 
         files: list[FileSummary] = []
         symbols: list[ChangedSymbol] = []
@@ -227,6 +237,20 @@ class DiffExplainer:
         groups = group_changed_files([f.path for f in files], symbols, impacts, self.reader if impacts else None)
         order = reading_order(symbols, impacts, groups)
 
+        changed_paths = [f.path for f in files]
+        tracked = tracked_files(self.repo_root, pair.head_sha)
+        partners = missing_partners(history, changed_paths, tracked)
+        if not history.commits:
+            lanes["history"] = Lane("unavailable", "no git history before this change")
+        else:
+            lanes["history"] = Lane("available")
+        tests = select_tests(changed_paths, symbols, impacts, tracked)
+        if self.reader is None or lanes["impact"].status != "available":
+            lanes["tests"] = Lane("partial", "tests matched by file name only; index the repository to add callers")
+        else:
+            lanes["tests"] = Lane("available")
+        risk = rank_files(files, symbols, impacts, partners)
+
         outside = {(c.path, c.qualname) for i in impacts.values() for c in i.outside_production}
         stats = {
             "files_changed": len(files),
@@ -239,6 +263,8 @@ class DiffExplainer:
             "outside_callers": len(outside),
             "breaking": sum(1 for i in impacts.values() if i.breaking),
             "independent_groups": len(groups.groups),
+            "tests_to_run": len(tests.tests),
+            "missing_partners": len(partners),
         }
         return DiffExplanation(
             revspec=revspec,
@@ -251,4 +277,7 @@ class DiffExplainer:
             reading_order=order,
             lanes=lanes,
             stats=stats,
+            tests=tests,
+            partners=partners,
+            risk=risk,
         )

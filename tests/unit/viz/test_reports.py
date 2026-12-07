@@ -183,3 +183,22 @@ def test_diff_report_draws_shipped_code_plus_everything_the_diff_touches(tmp_pat
     assert "tests/fixtures/app.py" not in drawn.files
     assert "vendor/lib.py" in drawn.files  # a caller of the change stays on the map
     assert "core/db.py" in drawn.files
+
+
+def test_diff_payload_carries_priority_partners_and_tests(tmp_path):
+    from codegraphcontext.diff.history import CoChangeHint
+    from codegraphcontext.diff.risk import FileRisk
+    from codegraphcontext.diff.tests_to_run import SelectedTest, TestSelection
+
+    result = explanation()
+    result.risk = [FileRisk("core/db.py", 7.5, ["may break 1 caller"]), FileRisk("docs/new.md", 0.0, [])]
+    result.partners = [CoChangeHint("core/db.py", "core/schema.py", 4, 5)]
+    result.tests = TestSelection(tests=[SelectedTest("tests/test_db.py", ["calls `DB.connect` (core/db.py)"])], untested=[])
+    payload = diff_report_payload(result, snapshot(tmp_path))
+    assert payload["priority"] == [{"path": "core/db.py", "score": 7.5, "reasons": ["may break 1 caller"]}]
+    assert payload["partners"] == [
+        {"path": "core/db.py", "partner": "core/schema.py", "shared_commits": 4, "commits": 5, "confidence": 0.8}
+    ]
+    assert payload["run_tests"]["command"] == "pytest tests/test_db.py"
+    html = render_diff_report(result, snapshot(tmp_path), title="Review")
+    assert "Review these files first" in html and "Tests to run" in html and "Usually changes with" in html

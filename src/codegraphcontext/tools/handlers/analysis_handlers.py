@@ -80,6 +80,16 @@ def find_most_complex_functions(code_finder: CodeFinder, **args) -> Dict[str, An
         return {"error": f"Failed to find most complex functions: {str(e)}"}
 
 
+#: Query types that duplicated a dedicated MCP tool, and the tool to call instead.
+_DEDICATED_TOOLS = {"dead_code": "find_dead_code", "find_complexity": "find_most_complex_functions"}
+
+
+def _supported_query_types() -> list:
+    from ...tool_definitions import TOOLS
+
+    return list(TOOLS["analyze_code_relationships"]["inputSchema"]["properties"]["query_type"]["enum"])
+
+
 def analyze_code_relationships(code_finder: CodeFinder, **args) -> Dict[str, Any]:
     """Tool to analyze code relationships"""
     query_type = args.get("query_type")
@@ -88,14 +98,16 @@ def analyze_code_relationships(code_finder: CodeFinder, **args) -> Dict[str, Any
     repo_path = args.get("repo_path")
     graph_name = args.get("graph_name")
 
+    if query_type in _DEDICATED_TOOLS:
+        tool = _DEDICATED_TOOLS[query_type]
+        return {
+            "error": f"query_type '{query_type}' was removed from analyze_code_relationships; call the {tool} tool.",
+            "use_tool": tool,
+        }
     if not query_type or not target:
         return {
             "error": "Both 'query_type' and 'target' are required",
-            "supported_query_types": [
-                "find_callers", "find_callees", "find_all_callers", "find_all_callees", "find_importers", "who_modifies",
-                "class_hierarchy", "overrides", "dead_code", "call_chain",
-                "module_deps", "variable_scope", "find_complexity", "find_functions_by_argument", "find_functions_by_decorator"
-            ]
+            "supported_query_types": _supported_query_types(),
         }
 
     try:

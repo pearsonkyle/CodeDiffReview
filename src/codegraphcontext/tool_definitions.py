@@ -84,7 +84,7 @@ TOOLS = {
 
     "analyze_code_relationships": {
         "name": "analyze_code_relationships",
-        "description": "Analyze code relationships like 'who calls this function' or 'class hierarchy'.",
+        "description": "Analyze code relationships like 'who calls this function' or 'class hierarchy'. For unused code use find_dead_code; for complexity use find_most_complex_functions or calculate_cyclomatic_complexity.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -99,11 +99,9 @@ TOOLS = {
                         "who_modifies",
                         "class_hierarchy",
                         "overrides",
-                        "dead_code",
                         "call_chain",
                         "module_deps",
                         "variable_scope",
-                        "find_complexity",
                         "find_functions_by_argument",
                         "find_functions_by_decorator"
                     ]
@@ -537,6 +535,9 @@ TOOLS = {
             "its function or class, classifies each change (added, removed, renamed, signature, body), "
             "flags signature changes that can break callers, lists callers outside the diff, splits "
             "unrelated changes into independent groups and returns a callee-first reading order. "
+            "For large merge requests it also ranks changed files by review priority, lists the tests to "
+            "run (with the reason for each) and names files that usually change together with the diff "
+            "but were left out of it, from git history. "
             "Read-only and deterministic: no LLM is called. Use it before reviewing or summarizing a change."
         ),
         "inputSchema": {

@@ -214,6 +214,7 @@ What it reports:
 - **Independent changes.** When nothing in the graph links two groups of changed files, the diff is reported as separate changes that could be reviewed or merged on their own.
 - **Reading order.** Callees before callers, one group at a time.
 - **What was not checked.** A part that could not run (no index, a file that failed to parse) says so instead of looking empty.
+- **Review these files first, tests to run, and files left out.** For big merge requests each changed file gets a 0 to 10 review priority with its reasons, the tests to run are listed with why each one matters, and files that usually change together with the diff (from git history) but are missing from it are named.
 
 The same explanation is available to AI assistants as the `explain_diff` MCP tool (JSON or Markdown).
 
@@ -365,21 +366,16 @@ This enables GCF serialization for stdio tool responses. JSON remains the defaul
 
 ## Docker
 
-Persist both the source mount and graph configuration across invocations:
+Build the image, then run the MCP server with every repository under a folder mounted at its own path:
 
 ```bash
-docker run --rm \
-  -v "$(pwd):/workspace" \
-  -v cgc-data:/home/cgc/.codegraphcontext \
-  codegraphcontext/codegraphcontext:latest cdr index .
-
-docker run --rm \
-  -v "$(pwd):/workspace" \
-  -v cgc-data:/home/cgc/.codegraphcontext \
-  codegraphcontext/codegraphcontext:latest cdr list
+docker build -t codediffreview .
+CDR_REPOS="$HOME/code" scripts/cdr-docker mcp          # stdio MCP server
+CDR_REPOS="$HOME/code" scripts/cdr-docker index ~/code/shop
+scripts/cdr-docker explain-diff main..HEAD -f markdown
 ```
 
-The Compose service is named `codegraphcontext`. See the [Docker guide](docs/DOCKER.md) for Compose profiles, server connection settings, MCP transport, and image tags.
+In an MCP client config, use `/absolute/path/to/scripts/cdr-docker` as the command, `["mcp"]` as its arguments and set `CDR_REPOS` in its `env`. The [Docker guide](docs/DOCKER.md) covers the settings, Compose profiles and database connections.
 
 ## Development and contributing
 

@@ -16,6 +16,12 @@ def git_toplevel(path: Path) -> Path:
     try:
         return Path(run_git(Path(path), ["rev-parse", "--show-toplevel"]).strip()).resolve()
     except GitError as exc:
+        reason = str(exc)
+        if "dubious ownership" in reason:
+            raise GitError(
+                f"git refuses to read {path}: {reason}. Run `git config --global --add safe.directory {path}` "
+                "or run cdr as the repository's owner."
+            ) from exc
         raise GitError(f"{path} is not inside a git repository") from exc
 
 

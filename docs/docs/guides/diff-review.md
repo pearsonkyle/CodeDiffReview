@@ -57,6 +57,9 @@ Other options:
 - **May break.** Removed or incompatible symbols that still have production callers outside the diff.
 - **Independent changes.** When nothing in the graph links two groups of changed files, the diff is reported as separate changes that could be reviewed or merged on their own. Tests and non-code files are listed beside the groups.
 - **Suggested reading order.** Callees before callers, one group at a time, so each change is read after the code it relies on.
+- **Review these files first.** In a diff of more than one file, each changed file gets a review priority from 0 to 10 with the reasons behind it: callers it may break, callers outside the diff, the complexity of the code touched, how often the file changed in recent history, and partners missing from the diff. It is a ranking aid for big merge requests, not a defect prediction.
+- **Usually changes with these, but not in this diff.** From the last 500 commits: a file that changed together with a changed file in at least 3 commits and at least 60% of that file's commits, still exists, and is not in this diff. Formatting sweeps (commits touching more than 30 files) are ignored. This catches the schema, client, migration or fixture update that was forgotten.
+- **Tests to run.** Test files the diff changes, tests the graph shows calling a changed symbol, and tests named after a changed file in the same language (`test_cart.py`, `cart_test.go`, `cart.test.ts`, `CartTest.java` for `cart`), each with its reason. When they are all Python files a ready `pytest` line is printed. Changed source files that no test reaches are named, so a missing test is visible.
 - **What was not checked.** A part that could not run (no index, a file that failed to parse) says so instead of looking empty.
 
 ---
@@ -71,6 +74,10 @@ The same explanation is the `explain_diff` MCP tool:
 | `repo_path` | Repository path. |
 | `depth` | 1 to 5, default 2. |
 | `format` | `json` (default) or `markdown`. |
+
+The JSON answer carries `review_priority`, `tests` (with `command` and `untested`) and `co_change` beside the symbol, caller and grouping fields.
+
+The review priority, co-change and test selection ideas come from [repowise](https://github.com/repowise-dev/repowise)'s change review; this version computes them from git and the graph alone, with no extra index.
 
 An invalid revision returns an `invalid_arguments` error instead of running git.
 
